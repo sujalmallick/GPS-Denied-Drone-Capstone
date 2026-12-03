@@ -1,0 +1,35 @@
+<!-- ARCHIVAL REFERENCE ONLY - NOT USED IN REPORT. AUTHORITATIVE SOURCE OF TRUTH IS TikZ IN diagrams/*.tex -->
+<mxfile host="Electron" modified="2026-11-30T17:15:00.000Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="map_fusion_pipeline" name="Conservative Map Fusion Pipeline">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="m1" value="drone_1 Local Grid&#xa;M_1(x, y) at 2.0 Hz" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#F3F4F6;strokeColor=#0284C7;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="130" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2" value="drone_2 Local Grid&#xa;M_2(x, y) at 2.0 Hz" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#F3F4F6;strokeColor=#D97706;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="130" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3" value="drone_3 Local Grid&#xa;M_3(x, y) at 2.0 Hz" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#F3F4F6;strokeColor=#7C3AED;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="130" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="box_fusion" value="map_merger Core: Conservative Fusion Logic (2.0 Hz)&#xa;&#xa;1. Transform local grid poses to global 'map' frame&#xa;2. Cell-wise Asymmetric Fusion Operator:&#xa;   If ANY drone observes cell == OCCUPIED (P &gt;= 65):&#xa;      M_global(x, y) = 100 (Obstacle Locked)&#xa;   Else if ANY drone observes cell == FREE (P == 0):&#xa;      M_global(x, y) = 0 (Free Space)&#xa;   Else: M_global(x, y) = -1 (Unknown)&#xa;3. Compute Exploration Coverage % &amp; Overlap Ratio" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;align=left;spacingLeft=10;fillColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="220" y="30" width="310" height="180" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="box_output" value="/global_map (nav_msgs/OccupancyGrid)&#xa;400 x 400 cells | 0.10 m/cell | Extent: 40 m x 40 m" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#0284C7;fontColor=#FFFFFF;fontStyle=1;strokeColor=#0369A1;" vertex="1" parent="1">
+          <mxGeometry x="130" y="240" width="320" height="45" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="m1" target="box_fusion"/>
+        <mxCell id="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="m2" target="box_fusion"/>
+        <mxCell id="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="m3" target="box_fusion"/>
+        <mxCell id="c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="box_fusion" target="box_output"/>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

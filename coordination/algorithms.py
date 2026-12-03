@@ -199,9 +199,44 @@ def sensing_discount(target_xy, others_xy, sensor_radius):
     return factor
 
 
+def partition_unknown_space(grid, geom, seeds_xy, mask=None, iterations=8, stride=2):
+    """Split the remaining unknown space into one region per drone with k-means
+    (Solanas & Garcia, "Coordinated multi-robot exploration through unsupervised clustering of
+    unknown space", IROS 2004).
+
+    seeds_xy: {ns: (x, y)} initial centroids (the drones' positions), so region ns belongs to drone ns.
+    mask:     optional boolean (h, w) operating-area mask.
+    Returns {ns: (cx, cy)} region centroids, or {} when no unknown space is left.
+    """
+    unknown = np.asarray(grid) == UNKNOWN
+    if mask is not None:
+        unknown &= mask
+    rows, cols = np.nonzero(unknown[::stride, ::stride])
+    if len(rows) == 0 or not seeds_xy:
+        return {}
+    pts = np.stack([geom.origin_x + (cols * stride + 0.5) * geom.resolution,
+                    geom.origin_y + (rows * stride + 0.5) * geom.resolution], axis=1)
+    names = list(seeds_xy)
+    centroids = np.array([seeds_xy[n] for n in names], dtype=float)
+    for _ in range(iterations):
+        labels = np.argmin(((pts[:, None, :] - centroids[None, :, :]) ** 2).sum(axis=2), axis=1)
+        for k in range(len(names)):
+            members = pts[labels == k]
+            if len(members):
+                centroids[k] = members.mean(axis=0)
+    return {n: (float(c[0]), float(c[1])) for n, c in zip(names, centroids)}
+
+
+def region_owner(point_xy, regions):
+    """Name of the region whose centroid is closest to point_xy (None if no regions)."""
+    if not regions:
+        return None
+    return min(regions, key=lambda n: math.dist(point_xy, regions[n]))
+
+
 def greedy_assign(drone_positions, needing_task, frontiers, locked_centres,
                   lock_radius=2.0, alpha=1.0, beta=1.0, blacklist=(), blacklist_radius=1.0,
-                  sensor_radius=0.0):
+                  sensor_radius=0.0, regions=None, foreign_region_factor=1.0, strict_regions=False):
     """Assign frontier targets to the drones in `needing_task`.
 
     drone_positions: {ns: (x, y)} for every active drone
@@ -215,6 +250,11 @@ def greedy_assign(drone_positions, needing_task, frontiers, locked_centres,
     pair is assigned first; its lock then excludes nearby frontiers for everyone else.
     With sensor_radius > 0 the gain is additionally discounted near teammates' positions and
     targets (sensing_discount), which spreads the drones out and reduces sensor overlap.
+    With regions ({ns: centroid} from partition_unknown_space) the gain of a frontier lying in a
+    teammate's region is multiplied by foreign_region_factor, so each drone explores its own part
+    of the unknown space and only helps elsewhere once its region is exhausted. With
+    strict_regions a drone never takes a frontier in a teammate's region (less overlap, but a drone
+    whose region is finished waits instead of helping).
 
     Returns {ns: (x, y)} assignments.
     """
@@ -241,6 +281,10 @@ def greedy_assign(drone_positions, needing_task, frontiers, locked_centres,
                     others = [p for o, p in drone_positions.items() if o != ns]
                     others += [c for o, c in locks.items() if o != ns]
                     gain *= sensing_discount(t, others, sensor_radius)
+                if regions and ns in regions and region_owner(t, regions) != ns:
+                    if strict_regions:
+                        continue
+                    gain *= foreign_region_factor
                 u = frontier_utility(gain, pos, t, alpha, beta)
                 if best is None or u > best[0]:
                     best = (u, ns, idx)
@@ -253,6 +297,30 @@ def greedy_assign(drone_positions, needing_task, frontiers, locked_centres,
         remaining_drones.remove(ns)
         candidates = [f for f in candidates if math.dist(f['target'], target) >= lock_radius]
     return assignments
+
+
+def separation_velocity(pos_xy, vel_xy, others_xy, radius=1.5, gain=1.5):
+    """Inter-drone collision avoidance on a commanded horizontal velocity.
+
+    For every teammate closer than `radius`: the velocity component that closes the gap is
+    removed (so the drone can never fly further into a teammate's safety bubble) and a repulsive
+    velocity proportional to the intrusion depth is added.
+    """
+    vx, vy = vel_xy
+    x, y = pos_xy
+    for ox, oy in others_xy:
+        d = math.hypot(x - ox, y - oy)
+        if not (1e-3 < d < radius):
+            continue
+        ux, uy = (x - ox) / d, (y - oy) / d        # unit vector from the teammate to us
+        closing = vx * ux + vy * uy
+        if closing < 0.0:                           # moving towards the teammate
+            vx -= closing * ux
+            vy -= closing * uy
+        push = gain * (radius - d) / radius
+        vx += push * ux
+        vy += push * uy
+    return vx, vy
 
 
 # --------------------------------------------------------------------------

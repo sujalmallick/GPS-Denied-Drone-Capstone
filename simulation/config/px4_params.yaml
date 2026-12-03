@@ -1,0 +1,64 @@
+# PX4 SITL parameters for the GPS-denied swarm (flight_stack:=px4), applied to every PX4 instance
+# by simulation/launch/gazebo_swarm.launch.py through PX4's `PX4_PARAM_<NAME>=<value>` environment
+# overrides (ROMFS/px4fmu_common/init.d-posix/rcS, PX4 v1.16).
+#
+# Checked against PX4 v1.16.2. Parameters whose meaning changed between releases are flagged.
+#
+# Environment overrides are applied BEFORE the airframe script runs, and setting a parameter to its
+# current default is a no-op, so an airframe `param set-default` can silently win. Parameters that
+# must beat the airframe go under `post_boot:`; the launch file sets them with `px4-param` once each
+# PX4 instance is running.
+
+# ---------------- EKF2: no GNSS, external vision only ----------------
+EKF2_GPS_CTRL: 0        # GNSS fusion off (GPS-denied)
+EKF2_EV_CTRL: 15        # fuse external vision: horizontal pos (1) + vertical pos (2) + velocity (4) + yaw (8)
+EKF2_HGT_REF: 3         # height reference = vision (0 baro, 1 GNSS, 2 range, 3 vision)
+EKF2_BARO_CTRL: 0       # do not fuse the barometer, vision provides height
+EKF2_MAG_TYPE: 5        # magnetometer fusion off (5 = None): yaw comes from vision; flag: enum values
+                        # changed across releases, re-check if you move off v1.16
+EKF2_EV_DELAY: 0.0      # ms. Ground-truth / VSLAM odometry in simulation is not delayed; on hardware
+                        # tune to the measured VSLAM latency (Member 3 task)
+EKF2_EVP_NOISE: 0.05    # m, vision position noise floor
+EKF2_EVV_NOISE: 0.1     # m/s, vision velocity noise floor
+EKF2_EVA_NOISE: 0.05    # rad, vision yaw noise floor
+
+# ---------------- Arming / failsafes for a multi-vehicle offboard simulation ----------------
+COM_ARM_WO_GPS: 1       # allow arming without GNSS
+NAV_RCL_ACT: 0          # no RC-loss action (no RC in simulation)
+COM_RCL_EXCEPT: 4       # ignore RC loss while in offboard mode
+COM_OF_LOSS_T: 1.0      # s without offboard setpoints before the offboard-loss failsafe
+COM_OBL_RC_ACT: 5       # offboard loss -> hold position
+COM_DISARM_PRFLT: 30.0  # s before auto-disarm if not taking off
+SDLOG_MODE: -1          # no ulog recording (saves CPU and disk in SITL)
+
+# ---------------- Mixer geometry of simulation/models/quadrotor_px4.sdf ----------------
+# PX4 body frame is FRD (x forward, y right); the SDF is FLU. Rotor n = SDF rotor_n = Gazebo actuator n.
+# KM > 0: counter-clockwise rotor.
+CA_ROTOR_COUNT: 4
+CA_ROTOR0_PX: 0.15      # rotor_0 front-left, CCW
+CA_ROTOR0_PY: -0.15
+CA_ROTOR0_KM: 0.016
+CA_ROTOR1_PX: 0.15      # rotor_1 front-right, CW
+CA_ROTOR1_PY: 0.15
+CA_ROTOR1_KM: -0.016
+CA_ROTOR2_PX: -0.15     # rotor_2 back-left, CW
+CA_ROTOR2_PY: -0.15
+CA_ROTOR2_KM: -0.016
+CA_ROTOR3_PX: -0.15     # rotor_3 back-right, CCW
+CA_ROTOR3_PY: 0.15
+CA_ROTOR3_KM: 0.016
+SIM_GZ_EC_MAX1: 800     # = <maxRotVelocity> of the SDF motor models
+SIM_GZ_EC_MAX2: 800
+SIM_GZ_EC_MAX3: 800
+SIM_GZ_EC_MAX4: 800
+MPC_THR_HOVER: 0.6      # initial guess; PX4 re-estimates hover thrust in flight
+
+# ---------------- Speed limits matching the swarm flight controller ----------------
+MPC_XY_VEL_MAX: 2.0
+MPC_Z_VEL_MAX_UP: 1.0
+MPC_Z_VEL_MAX_DN: 0.8
+
+# ---------------- Applied after boot (they would be overwritten by the x500 airframe) ----------------
+post_boot:
+  NAV_DLL_ACT: 0        # x500 airframe sets 2 (RTL on data-link loss), which also refuses to arm
+                        # without a ground-control station; the simulation has none

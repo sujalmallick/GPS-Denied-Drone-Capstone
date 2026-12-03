@@ -5,12 +5,13 @@ Capstone Technical Report - Section 6.2.3 & Algorithm 1
 
 Centralized coordination layer assigning non-overlapping exploration regions to 3 drones:
 - Subscribes to /global_map (fused occupancy grid)
-- Tracks drone poses from /{ns}/odom (Gazebo) or /{ns}/mavros/local_position/pose (hardware)
+- Tracks drone poses from /{ns}/odom (Gazebo / VSLAM) or, with use_mavros_pose, MAVROS (hardware)
 - Extracts 8-connected frontiers and clusters them
 - Executes Algorithm 1: Greedy No-Overlap Frontier Assignment
     U(f) = alpha * InformationGain(f) * discount(f) - beta * ||p_i - f||
     reject f within lock_radius (2.0 m) of any other drone or other drone's locked region;
-    discount(f) lowers the gain of frontiers a teammate will sense anyway (spreads the swarm)
+    discount(f) lowers the gain of frontiers a teammate will sense anyway (spreads the swarm), and
+    frontiers inside a teammate's k-means region of unknown space keep only 15 % of their gain
 - Keeps a target while it is still on a frontier (waypoint persistence), releases the lock on
   arrival (<= 0.8 m), and blacklists targets the drone makes no progress towards
 - Publishes waypoints on /{ns}/cmd_pose at 1.0 Hz and RViz2 markers for frontiers and locks
@@ -24,11 +25,11 @@ import rclpy
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid, Odometry
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from visualization_msgs.msg import Marker, MarkerArray
 
 from coordination.algorithms import (GridGeometry, extract_frontier_clusters, greedy_assign,
-                                     inflate_obstacles, region_mask)
+                                     inflate_obstacles, partition_unknown_space, region_mask)
 
 DRONE_COLORS = {
     'drone_1': (0.01, 0.52, 0.78),
@@ -52,6 +53,8 @@ class TaskAllocatorNode(Node):
         self.declare_parameter('min_flight_altitude', 1.0)   # drones below this are not yet tasked
         self.declare_parameter('progress_timeout', 20.0)     # s without getting 0.5 m closer -> blacklist
         self.declare_parameter('blacklist_radius', 1.0)
+        # Hardware without Gazebo odometry: take poses from MAVROS instead of /{ns}/odom
+        self.declare_parameter('use_mavros_pose', False)
         # Operating area [xmin, xmax, ymin, ymax]: frontiers outside it (e.g. seen through gaps in a
         # partially mapped wall) are ignored. Frontier cells closer than obstacle_clearance to a mapped
         # obstacle are ignored too: the flight controller could not reach them safely.
@@ -61,6 +64,11 @@ class TaskAllocatorNode(Node):
         self.declare_parameter('sensor_radius', 5.0)
         # Keep a fresh target at least this long before dropping it because its frontier moved
         self.declare_parameter('min_commit_time', 5.0)
+        # Unknown-space partitioning (Solanas & Garcia 2004): frontiers in a teammate's k-means region
+        # keep only this fraction of their gain, so each drone explores its own part of the room
+        self.declare_parameter('foreign_region_factor', 0.15)
+        # True: never take frontiers in a teammate's region (less sensor overlap, slower finish)
+        self.declare_parameter('strict_regions', False)
 
         self.drone_namespaces = self.get_parameter('drone_namespaces').value
         self.allocation_freq = self.get_parameter('allocation_frequency').value
@@ -78,6 +86,9 @@ class TaskAllocatorNode(Node):
         self.arena_mask = None
         self.sensor_radius = self.get_parameter('sensor_radius').value
         self.min_commit = self.get_parameter('min_commit_time').value
+        self.foreign_factor = self.get_parameter('foreign_region_factor').value
+        self.strict_regions = self.get_parameter('strict_regions').value
+        self.regions = {}
         self.assigned_at = {ns: 0.0 for ns in self.drone_namespaces}
         self.exploration_complete = False
 
@@ -94,15 +105,19 @@ class TaskAllocatorNode(Node):
         self.pose_subs = []
         self.waypoint_pubs = {}
         for ns in self.drone_namespaces:
-            self.pose_subs.append(self.create_subscription(
-                Odometry, f'/{ns}/odom', lambda msg, n=ns: self.pose_callback(msg.pose.pose, n), 10))
-            self.pose_subs.append(self.create_subscription(
-                PoseStamped, f'/{ns}/mavros/local_position/pose',
-                lambda msg, n=ns: self.pose_callback(msg.pose, n), 10))
+            # One pose source per drone, never both: their origins can differ
+            if self.get_parameter('use_mavros_pose').value:
+                self.pose_subs.append(self.create_subscription(
+                    PoseStamped, f'/{ns}/mavros/local_position/pose',
+                    lambda msg, n=ns: self.pose_callback(msg.pose, n), qos_profile_sensor_data))
+            else:
+                self.pose_subs.append(self.create_subscription(
+                    Odometry, f'/{ns}/odom', lambda msg, n=ns: self.pose_callback(msg.pose.pose, n), 10))
             self.waypoint_pubs[ns] = self.create_publisher(PoseStamped, f'/{ns}/cmd_pose', 10)
 
         self.frontier_marker_pub = self.create_publisher(MarkerArray, '/swarm/markers/frontiers', 10)
         self.locked_marker_pub = self.create_publisher(MarkerArray, '/swarm/markers/locked_regions', 10)
+        self.region_marker_pub = self.create_publisher(MarkerArray, '/swarm/markers/partition', 10)
 
         self.alloc_timer = self.create_timer(1.0 / self.allocation_freq, self.allocation_cycle)
 
@@ -185,11 +200,15 @@ class TaskAllocatorNode(Node):
 
         locked = {ns: wp for ns, wp in self.current_waypoints.items() if wp is not None}
         positions = {ns: p[:2] for ns, p in airborne.items()}
+        # Seed each region at the drone's current target (where it is heading) or its position
+        seeds = {ns: (locked.get(ns) or positions[ns]) for ns in positions}
+        self.regions = partition_unknown_space(grid, geom, seeds, mask=self.arena_mask)
         assignments = greedy_assign(
             positions, needing, clusters, locked,
             lock_radius=self.lock_radius, alpha=self.alpha, beta=self.beta,
             blacklist=self.blacklist, blacklist_radius=self.blacklist_radius,
-            sensor_radius=self.sensor_radius)
+            sensor_radius=self.sensor_radius, regions=self.regions,
+            foreign_region_factor=self.foreign_factor, strict_regions=self.strict_regions)
 
         for ns, target in assignments.items():
             self.current_waypoints[ns] = target
@@ -263,6 +282,31 @@ class TaskAllocatorNode(Node):
             lm.color.r, lm.color.g, lm.color.b, lm.color.a = col[0], col[1], col[2], 0.25
             l_array.markers.append(lm)
         self.locked_marker_pub.publish(l_array)
+
+        # 3. Unknown-space partition: one marker per drone at its region centroid
+        r_array = MarkerArray()
+        clear = Marker()
+        clear.action = Marker.DELETEALL
+        r_array.markers.append(clear)
+        for idx, ns in enumerate(self.drone_namespaces):
+            if ns not in self.regions:
+                continue
+            rm = Marker()
+            rm.header.frame_id = 'map'
+            rm.header.stamp = stamp
+            rm.ns = 'partition'
+            rm.id = idx
+            rm.type = Marker.CYLINDER
+            rm.action = Marker.ADD
+            rm.pose.position.x, rm.pose.position.y = self.regions[ns]
+            rm.pose.position.z = 0.1
+            rm.pose.orientation.w = 1.0
+            rm.scale.x = rm.scale.y = 0.6
+            rm.scale.z = 0.2
+            col = DRONE_COLORS.get(ns, (0.2, 0.2, 0.8))
+            rm.color.r, rm.color.g, rm.color.b, rm.color.a = col[0], col[1], col[2], 0.9
+            r_array.markers.append(rm)
+        self.region_marker_pub.publish(r_array)
 
 
 def main(args=None):

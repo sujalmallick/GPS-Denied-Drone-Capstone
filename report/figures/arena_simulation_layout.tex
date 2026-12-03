@@ -1,0 +1,76 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = times, BoldFont = timesbd, ItalicFont = timesi, BoldItalicFont = timesbi]
+\setmonofont{Consolas}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = consola, BoldFont = consolab]
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{document}
+\fontsize{9}{11}\selectfont
+\begin{tikzpicture}[
+  scale=0.48,
+  wall/.style={rectangle, draw=black!90, fill=black!75, inner sep=0pt},
+  pad/.style={circle, draw=black!85, fill=black!15, thick, minimum size=1.25cm, align=center, font=\fontsize{7}{8.5}\selectfont},
+  arrow/.style={-{Stealth[scale=1.0]}, very thick, draw=cyan!75!black}
+]
+
+  % Outer Enclosure Walls: 24m x 20m (x in [-12, 12], y in [-9, 11])
+  \draw[line width=2.0pt, draw=black!90, fill=black!2] (-12, -9) rectangle (12, 11);
+
+  % Exterior Dimension Lines (Architectural Standard)
+  % Width: 24.0 m across top
+  \draw[<->, draw=black!75, thick] (-12, 12.2) -- node[above=1pt, font=\fontsize{8}{9.5}\selectfont] {24.0 m} (12, 12.2);
+  \draw[draw=black!45] (-12, 11.2) -- (-12, 12.5);
+  \draw[draw=black!45] (12, 11.2) -- (12, 12.5);
+
+  % Height: 20.0 m down left side
+  \draw[<->, draw=black!75, thick] (-13.2, -9) -- node[above=1pt, rotate=90, font=\fontsize{8}{9.5}\selectfont] {20.0 m} (-13.2, 11);
+  \draw[draw=black!45] (-13.5, -9) -- (-12.2, -9);
+  \draw[draw=black!45] (-13.5, 11) -- (-12.2, 11);
+
+  % Internal Obstacles (exact positions from simple_world.sdf)
+  % Central block
+  \node[wall, minimum width=1.2cm, minimum height=0.6cm] at (0, 6) {};
+
+  % 4 Pillars
+  \node[wall, minimum width=0.8cm, minimum height=0.8cm] at (-6, 2) {};
+  \node[wall, minimum width=0.8cm, minimum height=0.8cm] at (6, 2) {};
+  \node[wall, minimum width=0.8cm, minimum height=0.8cm] at (-6, 8) {};
+  \node[wall, minimum width=0.8cm, minimum height=0.8cm] at (6, 8) {};
+
+  % 4 Obstacle Blocks
+  \node[wall, minimum width=0.5cm, minimum height=0.5cm] at (-3, 3) {};
+  \node[wall, minimum width=0.5cm, minimum height=0.5cm] at (3, 3) {};
+  \node[wall, minimum width=0.5cm, minimum height=0.5cm] at (-3, -3) {};
+  \node[wall, minimum width=0.5cm, minimum height=0.5cm] at (3, -3) {};
+
+  % 2 Partitions extending inward from outer boundary walls
+  \node[wall, minimum width=2.0cm, minimum height=0.12cm] at (-10, -1) {};
+  \node[wall, minimum width=2.0cm, minimum height=0.12cm] at (10, -1) {};
+
+  % Takeoff Pads with dual label: color code (C, O, P) and heading for grayscale clarity
+  \node[pad] (p1) at (-4, -6) {\textbf{D1 (C)}\\135°};
+  \node[pad] (p2) at (0, -6) {\textbf{D2 (O)}\\90°};
+  \node[pad] (p3) at (4, -6) {\textbf{D3 (P)}\\45°};
+
+  % Arrows starting cleanly from pad circumference
+  \draw[arrow] (p1.135) -- ++(135:1.5);
+  \draw[arrow] (p2.90) -- ++(90:1.5);
+  \draw[arrow] (p3.45) -- ++(45:1.5);
+
+  % 5.0m Scale bar (positioned outside the arena floor, bottom-left)
+  \draw[line width=1.5pt, draw=black!90] (-12, -10.8) -- (-7, -10.8);
+  \draw[line width=1.5pt, draw=black!90] (-12, -10.5) -- (-12, -11.1);
+  \draw[line width=1.5pt, draw=black!90] (-7, -10.5) -- (-7, -11.1);
+  \node[above=1pt, font=\fontsize{7.5}{9}\selectfont] at (-9.5, -10.7) {Scale: 5.0 m};
+
+  % Minimal Legend (positioned outside the arena floor, bottom-right)
+  \node[anchor=east, draw=black!40, fill=white, rounded corners=2pt, font=\fontsize{7}{8.5}\selectfont, inner sep=3.5pt] at (12, -10.8) {
+    \textbf{Legend:} \quad 
+    \tikz{\fill[black!75] (0,0) rectangle (0.28,0.28);} Obstacle \quad
+    \tikz{\draw[thick, fill=black!15] (0,0) circle (0.14);} Drone Pad \quad
+    \tikz{\draw[-{Stealth[scale=0.8]}, thick, draw=cyan!75!black] (0,0) -- (0.35,0);} Heading
+  };
+
+\end{tikzpicture}
+\end{document}

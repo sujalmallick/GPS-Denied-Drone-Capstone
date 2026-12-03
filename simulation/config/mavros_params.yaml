@@ -1,0 +1,20 @@
+# MAVROS 2 parameters shared by every drone's MAVROS node (flight_stack:=px4).
+# fcu_url / tgt_system are per drone and set in simulation/launch/gazebo_swarm.launch.py.
+#
+# MAVROS 2 runs each plugin as a sub-node (/drone_1/mavros/sys, ...), so plugin parameters are
+# addressed with wildcards here rather than passed to the main node.
+
+/**:
+  ros__parameters:
+    # Only the plugins the swarm uses (loading all ~60 defaults costs a lot of CPU per drone)
+    plugin_allowlist:
+      - sys_status
+      - sys_time
+      - command
+      - param
+      - local_position
+      - imu
+      - setpoint_velocity
+      - setpoint_position
+      - setpoint_raw
+      - vision_pose

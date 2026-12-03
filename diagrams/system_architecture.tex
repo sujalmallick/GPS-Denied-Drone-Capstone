@@ -1,0 +1,31 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = times, BoldFont = timesbd, ItalicFont = timesi, BoldItalicFont = timesbi]
+\setmonofont{Consolas}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = consola, BoldFont = consolab]
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{document}
+\fontsize{9.5}{11.5}\selectfont
+\begin{tikzpicture}[
+  box/.style={rectangle, draw=black!85, fill=black!5, rounded corners=3pt, thick, align=center, minimum height=1.3cm, text width=2.4cm, inner sep=4pt},
+  bridge/.style={rectangle, draw=black!90, fill=black!85, rounded corners=3pt, thick, align=center, minimum height=1.3cm, text width=2.4cm, inner sep=4pt, text=white, font=\bfseries\fontsize{9.5}{11.5}\selectfont},
+  accent/.style={rectangle, draw=cyan!75!black, fill=cyan!75!blue!20, rounded corners=3pt, thick, align=center, minimum height=1.3cm, text width=2.6cm, inner sep=4pt, font=\bfseries\fontsize{9.5}{11.5}\selectfont},
+  arrow/.style={-{Stealth[scale=1.0]}, thick, draw=black!80}
+]
+
+  % Main 4-Block Pipeline (Left to Right)
+  \node[box] (gazebo) at (0, 0) {\textbf{Gazebo 8.15}\\Physics Simulation\\(3× Iris UAVs)};
+  \node[bridge] (bridge) at (3.5, 0) {ros\_gz\_bridge\\Transport Layer\\(16 Channels)};
+  \node[accent] (swarm) at (7.2, 0) {ROS 2 Jazzy\\Swarm Stack\\(Mapping \& Alloc)};
+  \node[box] (gcs) at (10.9, 0) {\textbf{RViz2 GCS}\\Mission Control\\\& 3D Display};
+
+  \draw[arrow] (gazebo) -- (bridge);
+  \draw[arrow] (bridge) -- (swarm);
+  \draw[arrow] (swarm) -- (gcs);
+
+  % Feedback velocity command loop
+  \draw[arrow] (swarm.south) -- ++(0,-0.4) -| node[pos=0.25, below, font=\fontsize{7.5}{9}\selectfont] {Velocity Commands} (bridge.south);
+
+\end{tikzpicture}
+\end{document}

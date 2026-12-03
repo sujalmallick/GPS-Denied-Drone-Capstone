@@ -1,0 +1,38 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = times, BoldFont = timesbd, ItalicFont = timesi, BoldItalicFont = timesbi]
+\setmonofont{Consolas}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = consola, BoldFont = consolab]
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{document}
+\fontsize{9}{11}\selectfont
+\begin{tikzpicture}[
+  startstop/.style={rectangle, rounded corners=8pt, draw=black!90, fill=black!85, text=white, font=\bfseries, align=center, inner sep=4.5pt, text width=6.2cm},
+  stepbox/.style={rectangle, draw=black!75, fill=white, rounded corners=2pt, align=center, inner sep=4.5pt, text width=6.2cm},
+  accentbox/.style={rectangle, draw=cyan!75!black, fill=cyan!75!blue!20, thick, rounded corners=2pt, align=center, inner sep=4.5pt, text width=6.2cm, font=\bfseries},
+  decision/.style={diamond, aspect=2.4, draw=black!85, fill=black!10, align=center, inner sep=3pt, font=\fontsize{8}{9.5}\selectfont},
+  arrow/.style={-{Stealth[scale=0.95]}, thick, draw=black!80}
+]
+
+  \node[startstop] (start) {Start Swarm Allocation Cycle (1.0 Hz)};
+  \node[decision, below=0.35cm of start] (arrival) {Goal Reached?\\(Distance ≤ 0.8 m)};
+  \node[stepbox, right=0.55cm of arrival, text width=2.4cm, font=\fontsize{7.5}{9}\selectfont] (release) {Release Lock;\\Clear Waypoint};
+
+  \node[stepbox, below=0.4cm of arrival] (detect) {\textbf{1. Detect Frontiers}\\Scan free cells adjacent to unknown space};
+  \node[stepbox, below=0.35cm of detect] (cluster) {\textbf{2. Cluster Frontiers}\\Group contiguous cells (discard size < 5)};
+  \node[accentbox, below=0.35cm of cluster] (score) {\textbf{3. Compute Utilities}\\Gain minus travel cost with teammate discount};
+  \node[accentbox, below=0.35cm of score] (assign) {\textbf{4. Assign \& Lock Goal}\\Pick highest utility; reserve 2.0 m zone};
+  \node[startstop, below=0.35cm of assign] (output) {Publish Waypoint Pose (5.0 s Commitment)};
+
+  \draw[arrow] (start) -- (arrival);
+  \draw[arrow] (arrival) -- node[above, font=\fontsize{7}{8.5}\selectfont] {Yes} (release);
+  \draw[arrow] (arrival) -- node[right, font=\fontsize{7}{8.5}\selectfont] {No} (detect);
+  \draw[arrow] (release) |- (detect);
+  \draw[arrow] (detect) -- (cluster);
+  \draw[arrow] (cluster) -- (score);
+  \draw[arrow] (score) -- (assign);
+  \draw[arrow] (assign) -- (output);
+
+\end{tikzpicture}
+\end{document}
