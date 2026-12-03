@@ -30,6 +30,7 @@ setup(
             'flight_controller = coordination.flight_controller:main',
             'gz_overlay = coordination.gz_overlay:main',
             'clock_relay = coordination.clock_relay:main',
+            'vslam_bridge = coordination.vslam_bridge:main',
         ],
     },
 )

@@ -2,16 +2,19 @@
 """
 Per-Drone Offboard Flight Controller (coordination/flight_controller.py)
 
-Closes the loop between the swarm task allocator and the Gazebo rotor-dynamics model:
+Closes the loop between the swarm task allocator and the rotor-dynamics model in Gazebo:
 
-  /{ns}/cmd_pose (goal) + /global_map --A*--> path --pursuit--> /{ns}/cmd_vel (body-frame twist)
-                                                              /{ns}/enable  (arms the controller)
+  /{ns}/cmd_pose (goal) + /global_map --A*--> path --pursuit--> velocity command
 
-Gazebo's MulticopterVelocityControl turns the twist into motor speeds for the four
-MulticopterMotorModel propellers, so every motion seen in the simulation is real physics.
+Two flight stacks (parameter `flight_stack`):
+- gazebo: body-frame twist on /{ns}/cmd_vel + /{ns}/enable for Gazebo's MulticopterVelocityControl
+- px4:    world-frame (ENU) velocity setpoints on /{ns}/mavros/setpoint_velocity/cmd_vel; the node
+          streams setpoints, switches PX4 to OFFBOARD and arms it through MAVROS. PX4's own
+          controllers (EKF2 fusing external vision, no GNSS) then fly the MulticopterMotorModels.
+Either way every motion in the simulation comes from simulated rotor physics.
 
 Behaviour:
-- ARMING:   publish /{ns}/enable until the vehicle responds
+- ARMING:   gazebo: publish /{ns}/enable; px4: stream setpoints, request OFFBOARD, then arm
 - TAKEOFF:  climb to `altitude` (default 1.5 m)
 - MISSION:  follow an A* path (obstacles inflated by `inflation_radius`) to the latest
             cmd_pose; replanned at `replan_rate`. If no cmd_pose arrives for `command_timeout`
@@ -30,7 +33,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import Bool
 
-from coordination.algorithms import GridGeometry, plan_path, yaw_from_quaternion
+from coordination.algorithms import GridGeometry, plan_path, separation_velocity, yaw_from_quaternion
 
 
 def wrap(angle):
@@ -52,6 +55,7 @@ class FlightControllerNode(Node):
         self.declare_parameter('control_rate', 20.0)
         self.declare_parameter('replan_rate', 1.0)
         self.declare_parameter('command_timeout', 2.0)     # s without cmd_pose -> hold position
+        self.declare_parameter('flight_stack', 'gazebo')   # gazebo | px4
 
         self.ns = self.get_parameter('namespace').value
         self.others = [n for n in self.get_parameter('drone_namespaces').value if n != self.ns]
@@ -62,6 +66,9 @@ class FlightControllerNode(Node):
         self.inflation = self.get_parameter('inflation_radius').value
         self.sep_radius = self.get_parameter('separation_radius').value
         self.command_timeout = self.get_parameter('command_timeout').value
+        self.stack = self.get_parameter('flight_stack').value
+        if self.stack not in ('gazebo', 'px4'):
+            raise ValueError(f"flight_stack must be 'gazebo' or 'px4', got '{self.stack}'")
 
         self.state = 'ARMING'
         self.pose = None          # (x, y, z, yaw)
@@ -82,13 +89,48 @@ class FlightControllerNode(Node):
                 lambda msg, n=other: self.other_xy.__setitem__(
                     n, (msg.pose.pose.position.x, msg.pose.pose.position.y)), 10)
 
-        self.cmd_pub = self.create_publisher(Twist, f'/{self.ns}/cmd_vel', 10)
-        self.enable_pub = self.create_publisher(Bool, f'/{self.ns}/enable', 10)
         self.path_pub = self.create_publisher(Path, f'/{self.ns}/plan', 10)
+        if self.stack == 'gazebo':
+            self.cmd_pub = self.create_publisher(Twist, f'/{self.ns}/cmd_vel', 10)
+            self.enable_pub = self.create_publisher(Bool, f'/{self.ns}/enable', 10)
+        else:
+            self._setup_px4()
 
         self.create_timer(1.0 / self.get_parameter('control_rate').value, self.control_step)
         self.create_timer(1.0 / self.get_parameter('replan_rate').value, self.replan)
         self.get_logger().info(f'[{self.ns}] flight controller ready (altitude {self.altitude} m)')
+
+    # ------------------------------------------------------------------ PX4 / MAVROS backend
+    def _setup_px4(self):
+        # Imported here so the default Gazebo stack does not need MAVROS installed
+        from geometry_msgs.msg import TwistStamped
+        from mavros_msgs.msg import State
+        from mavros_msgs.srv import CommandBool, SetMode
+        self._TwistStamped, self._CommandBool, self._SetMode = TwistStamped, CommandBool, SetMode
+        base = f'/{self.ns}/mavros'
+        self.px4_state = None
+        self.px4_request_tick = 0
+        self.create_subscription(State, f'{base}/state', lambda m: setattr(self, 'px4_state', m), 10)
+        self.setpoint_pub = self.create_publisher(TwistStamped, f'{base}/setpoint_velocity/cmd_vel', 10)
+        self.arming_client = self.create_client(CommandBool, f'{base}/cmd/arming')
+        self.mode_client = self.create_client(SetMode, f'{base}/set_mode')
+
+    def px4_arm_step(self):
+        """Request OFFBOARD then arming once per second until PX4 reports both (setpoints are
+        already streaming from control_step, which PX4 requires before accepting OFFBOARD)."""
+        st = self.px4_state
+        if st is None or not st.connected:
+            return False
+        if st.mode == 'OFFBOARD' and st.armed:
+            return True
+        self.px4_request_tick += 1
+        if self.px4_request_tick % 20 != 0:       # control_step runs at 20 Hz
+            return False
+        if st.mode != 'OFFBOARD' and self.mode_client.service_is_ready():
+            self.mode_client.call_async(self._SetMode.Request(custom_mode='OFFBOARD'))
+        elif not st.armed and self.arming_client.service_is_ready():
+            self.arming_client.call_async(self._CommandBool.Request(value=True))
+        return False
 
     # ------------------------------------------------------------------ inputs
     def odom_callback(self, msg: Odometry):
@@ -156,15 +198,22 @@ class FlightControllerNode(Node):
         vz = float(np.clip(1.2 * (self.altitude - z), -0.6, 0.6))
 
         if self.state == 'ARMING':
-            # Wait for the ros_gz_bridge to subscribe before arming, otherwise enable is lost
-            if self.enable_pub.get_subscription_count() > 0:
-                self.enable_pub.publish(Bool(data=True))
-                self.arming_ticks += 1
-            if self.arming_ticks > 20:
-                self.state = 'TAKEOFF'
-                self.get_logger().info(f'[{self.ns}] armed, taking off')
+            vz = 0.0
+            if self.stack == 'px4':
+                if self.px4_arm_step():
+                    self.state = 'TAKEOFF'
+                    self.get_logger().info(f'[{self.ns}] PX4 armed in OFFBOARD, taking off')
+            else:
+                # Wait for the ros_gz_bridge to subscribe before arming, otherwise enable is lost
+                if self.enable_pub.get_subscription_count() > 0:
+                    self.enable_pub.publish(Bool(data=True))
+                    self.arming_ticks += 1
+                if self.arming_ticks > 20:
+                    self.state = 'TAKEOFF'
+                    self.get_logger().info(f'[{self.ns}] armed, taking off')
         elif self.state == 'TAKEOFF':
-            self.enable_pub.publish(Bool(data=True))
+            if self.stack == 'gazebo':
+                self.enable_pub.publish(Bool(data=True))
             if z > self.altitude - 0.15:
                 # No 360 deg scan: three drones spinning 4 m apart all sense the same space, which
                 # is pure overlap. Each starts from its own forward view and the allocator spreads them.
@@ -195,17 +244,24 @@ class FlightControllerNode(Node):
                 norm = math.hypot(dx, dy) or 1.0
                 vx, vy = speed * dx / norm, speed * dy / norm
 
-        # Reactive inter-drone separation
-        for ox, oy in self.other_xy.values():
-            d = math.dist((x, y), (ox, oy))
-            if 1e-3 < d < self.sep_radius:
-                push = 1.0 * (self.sep_radius - d) / self.sep_radius
-                vx += push * (x - ox) / d
-                vy += push * (y - oy) / d
+        # Inter-drone collision avoidance: never close the gap inside the safety radius, plus repulsion
+        vx, vy = separation_velocity((x, y), (vx, vy), list(self.other_xy.values()), self.sep_radius)
 
         speed = math.hypot(vx, vy)
         if speed > self.cruise:
             vx, vy = vx * self.cruise / speed, vy * self.cruise / speed
+
+        if self.stack == 'px4':
+            # MAVROS setpoint_velocity takes ENU world-frame velocities (+ yaw rate) and converts
+            # them to PX4's NED frame. Zero setpoints stream while arming, as OFFBOARD requires.
+            sp = self._TwistStamped()
+            sp.header.stamp = self.get_clock().now().to_msg()
+            sp.header.frame_id = 'map'
+            if self.state != 'ARMING':
+                sp.twist.linear.x, sp.twist.linear.y, sp.twist.linear.z = vx, vy, vz
+                sp.twist.angular.z = yaw_rate
+            self.setpoint_pub.publish(sp)
+            return
 
         # MulticopterVelocityControl expects the twist in the (yaw-rotated) body frame
         cmd = Twist()

@@ -1,0 +1,58 @@
+<!-- ARCHIVAL REFERENCE ONLY - NOT USED IN REPORT. AUTHORITATIVE SOURCE OF TRUTH IS TikZ IN diagrams/*.tex -->
+<mxfile host="Electron" modified="2026-11-30T17:15:00.000Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="algorithm1_flowchart" name="Algorithm 1 Flowchart">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="step_start" value="Start / Timer Trigger (1.0 Hz)" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#1F2937;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="190" y="30" width="160" height="35" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_input" value="Ingest /global_map &amp; Drone Poses p_i&#xa;(i in {1, 2, 3})" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontFamily=Times New Roman;fontSize=9;fillColor=#F3F4F6;strokeColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="160" y="90" width="220" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_arrival" value="Check Active Target:&#xa;||p_i - w_i|| &lt;= 0.8 m ?" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#E5E7EB;strokeColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="180" y="155" width="180" height="60" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_release" value="Release Spatial Exclusion Lock;&#xa;Mark Frontier Explored" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#FFFFFF;strokeColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="390" y="165" width="140" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_detect" value="Frontier Extraction &amp; DBSCAN Clustering:&#xa;Detect Free-Unknown Boundary Cells;&#xa;Filter Clusters &lt; 5 Cells -&gt; Centroids F" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#F3F4F6;strokeColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="170" y="240" width="200" height="50" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_utility" value="Compute Distance-Discounted Utility:&#xa;U(d_i, f_j) = |C_j| * exp(-lambda * dist(p_i, f_j))" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#0284C7;fontColor=#FFFFFF;strokeColor=#0369A1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="165" y="315" width="210" height="45" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_assign" value="Greedy Allocation with Spatial Lock:&#xa;Assign max U(d_i, f_j);&#xa;Reserve Exclusion Radius r_lock = 2.0 m" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#0284C7;fontColor=#FFFFFF;strokeColor=#0369A1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="165" y="385" width="210" height="50" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="step_pub" value="Publish /{ns}/cmd_pose Setpoint;&#xa;Commit Waypoint Persistently" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#1F2937;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="460" width="180" height="40" as="geometry"/>
+        </mxCell>
+        
+        <!-- Arrows -->
+        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_start" target="step_input"/>
+        <mxCell id="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_input" target="step_arrival"/>
+        <mxCell id="a3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;fontFamily=Times New Roman;fontSize=9;" edge="1" parent="1" source="step_arrival" target="step_release"/>
+        <mxCell id="a4" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;fontFamily=Times New Roman;fontSize=9;" edge="1" parent="1" source="step_arrival" target="step_detect"/>
+        <mxCell id="a5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_release" target="step_detect">
+          <mxGeometry relative="1" as="geometry">
+            <Array points="460, 265"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_detect" target="step_utility"/>
+        <mxCell id="a7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_utility" target="step_assign"/>
+        <mxCell id="a8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;strokeWidth=1.2;" edge="1" parent="1" source="step_assign" target="step_pub"/>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

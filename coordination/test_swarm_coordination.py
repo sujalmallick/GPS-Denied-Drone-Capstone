@@ -24,7 +24,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from coordination.algorithms import (  # noqa: E402
     FREE, OCCUPIED, UNKNOWN, GridGeometry, OccupancyLogOdds, coverage_pct, depth_image_to_rays,
     extract_frontier_clusters, frontier_utility, fuse_occupancy, greedy_assign, inflate_obstacles,
-    overlap_rate, plan_path, quaternion_to_matrix, region_mask, sensing_discount)
+    overlap_rate, partition_unknown_space, plan_path, quaternion_to_matrix, region_mask, region_owner,
+    sensing_discount, separation_velocity)
 
 
 def test_conservative_map_fusion():
@@ -117,6 +118,47 @@ def test_sensing_discount_spreads_the_swarm():
     assert spread == {'drone_1': (-3.0, 0.0)}         # away from the region drone_2 will sense
     assert sensing_discount((0.0, 0.0), [(10.0, 0.0)], 5.0) == 1.0
     assert math.isclose(sensing_discount((0.0, 0.0), [(2.5, 0.0)], 5.0), 0.5)
+
+
+def test_unknown_space_partition_and_region_preference():
+    # Unknown space in two blobs, left and right; one drone seeded on each side
+    geom = GridGeometry(40, 20, 0.5, 0.0, 0.0)
+    grid = np.zeros((20, 40), dtype=np.int8)
+    grid[:, :8] = UNKNOWN
+    grid[:, 32:] = UNKNOWN
+    regions = partition_unknown_space(grid, geom, {'drone_1': (3.0, 5.0), 'drone_2': (17.0, 5.0)})
+    assert regions['drone_1'][0] < 5.0 < 15.0 < regions['drone_2'][0]
+    assert region_owner((1.0, 5.0), regions) == 'drone_1'
+    # drone_1 sits near the right blob but must prefer the frontier in its own (left) region
+    frontiers = [{'target': (15.5, 5.0), 'gain': 4.0}, {'target': (4.5, 5.0), 'gain': 4.0}]
+    drones = {'drone_1': (12.0, 5.0), 'drone_2': (19.0, 9.0)}
+    without = greedy_assign(drones, ['drone_1'], frontiers, {}, lock_radius=2.0)
+    assert without == {'drone_1': (15.5, 5.0)}
+    with_regions = greedy_assign(drones, ['drone_1'], frontiers, {}, lock_radius=2.0,
+                                 regions=regions, foreign_region_factor=0.0, alpha=4.0)
+    assert with_regions == {'drone_1': (4.5, 5.0)}
+    assert partition_unknown_space(np.zeros((4, 4), dtype=np.int8), GridGeometry(4, 4, 1, 0, 0),
+                                   {'a': (0, 0)}) == {}
+
+
+def test_separation_never_closes_the_gap():
+    # Commanded straight at a teammate 0.6 m ahead: the closing component must be gone
+    vx, vy = separation_velocity((0.0, 0.0), (0.8, 0.0), [(0.6, 0.0)], radius=1.5)
+    assert vx < 0.0                       # net motion away from the teammate
+    # Passing sideways is allowed; only the approaching component is removed
+    vx, vy = separation_velocity((0.0, 0.0), (0.0, 0.8), [(1.0, 0.0)], radius=1.5)
+    assert vy == 0.8 and vx < 0.0
+    # Outside the safety radius nothing changes
+    assert separation_velocity((0.0, 0.0), (0.5, 0.2), [(5.0, 0.0)], radius=1.5) == (0.5, 0.2)
+
+
+def test_strict_regions_never_assign_foreign_frontiers():
+    regions = {'drone_1': (0.0, 0.0), 'drone_2': (10.0, 0.0)}
+    frontiers = [{'target': (9.0, 0.0), 'gain': 50.0}]
+    drones = {'drone_1': (4.0, 0.0), 'drone_2': (20.0, 5.0)}
+    assert greedy_assign(drones, ['drone_1'], frontiers, {}, regions=regions,
+                         foreign_region_factor=0.15) == {'drone_1': (9.0, 0.0)}
+    assert greedy_assign(drones, ['drone_1'], frontiers, {}, regions=regions, strict_regions=True) == {}
 
 
 def test_utility_trades_gain_against_distance():

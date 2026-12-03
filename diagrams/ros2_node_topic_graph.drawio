@@ -1,0 +1,80 @@
+<!-- ARCHIVAL REFERENCE ONLY - NOT USED IN REPORT. AUTHORITATIVE SOURCE OF TRUTH IS TikZ IN diagrams/*.tex -->
+<mxfile host="Electron" modified="2026-11-30T17:15:00.000Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="ros2_node_topic_graph" name="ROS 2 Node and Topic Graph">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <!-- External Bridge -->
+        <mxCell id="node_bridge" value="ros_gz_bridge" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#1F2937;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="100" width="100" height="50" as="geometry"/>
+        </mxCell>
+        
+        <!-- Drone Subsystem (Template for drone_1, drone_2, drone_3) -->
+        <mxCell id="ns_drone" value="Namespace: /drone_i (i in {1, 2, 3})" style="swimlane;fontFamily=Times New Roman;fontSize=10;fontStyle=1;startSize=23;fillColor=#F9FAFB;strokeColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="160" y="40" width="360" height="170" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="node_dm" value="depth_mapper_{ns}" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#E5E7EB;strokeColor=#374151;" vertex="1" parent="ns_drone">
+          <mxGeometry x="20" y="40" width="110" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="node_fc" value="flight_controller_{ns}" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=9;fillColor=#E5E7EB;strokeColor=#374151;" vertex="1" parent="ns_drone">
+          <mxGeometry x="230" y="100" width="110" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="topic_localmap" value="/{ns}/map (2 Hz)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontFamily=Times New Roman;fontSize=8;fillColor=#FFFFFF;strokeColor=#6B7280;" vertex="1" parent="ns_drone">
+          <mxGeometry x="20" y="110" width="110" height="30" as="geometry"/>
+        </mxCell>
+        
+        <!-- Swarm Nodes -->
+        <mxCell id="node_merger" value="map_merger" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#0284C7;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="250" width="110" height="50" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="topic_globalmap" value="/global_map (2.0 Hz)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontFamily=Times New Roman;fontSize=9;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="255" width="140" height="40" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="node_allocator" value="task_allocator&#xa;(Algorithm 1)" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#0284C7;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="340" width="120" height="50" as="geometry"/>
+        </mxCell>
+        
+        <!-- RViz2 -->
+        <mxCell id="node_rviz" value="rviz2_swarm" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=10;fillColor=#374151;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="180" y="340" width="110" height="50" as="geometry"/>
+        </mxCell>
+        
+        <!-- Topic Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="node_bridge" target="node_dm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="ns_drone" source="node_dm" target="topic_localmap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="topic_localmap" target="node_merger">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="node_merger" target="topic_globalmap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="topic_globalmap" target="node_allocator">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="node_allocator" target="node_fc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="node_fc" target="node_bridge">
+          <mxGeometry relative="1" as="geometry">
+            <Array points="510, 160; 540, 160; 540, 20; 80, 20; 80, 100"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#374151;" edge="1" parent="1" source="topic_globalmap" target="node_rviz">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,9 +1,22 @@
+<div align="center">
+
+<img src="report/tiet_logo.png" alt="Thapar Institute of Engineering and Technology" width="110" />
+
 # Multi-Drone Swarm System for Indoor Exploration in GPS-Denied Environments
 
-A real-time robotics simulation and autonomy stack for three-UAV collaborative mapping, frontier
-exploration and no-overlap task allocation in GPS-denied indoor environments.
+**Three-UAV collaborative mapping, frontier exploration, and no-overlap task allocation in GPS-denied indoor environments**
 
-**Stack:** ROS 2 Jazzy · Gazebo Harmonic (gz-sim 8, DART physics) · ros_gz_bridge · RViz2 (optional)
+[![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy_Jalisco-22314E?style=for-the-badge&logo=ros&logoColor=white)](https://docs.ros.org/en/jazzy/)
+[![Gazebo](https://img.shields.io/badge/Gazebo-Harmonic_8.15-FF6600?style=for-the-badge&logo=gazebo&logoColor=white)](https://gazebosim.org/)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![PX4](https://img.shields.io/badge/PX4-v1.16_SITL-00A4EF?style=for-the-badge)](https://px4.io/)
+[![Tests](https://img.shields.io/badge/Unit_Tests-14%2F14_Passing-16A34A?style=for-the-badge)](#unit-tests)
+[![Coverage](https://img.shields.io/badge/Peak_Coverage-99.14%25-0F766E?style=for-the-badge)](#metrics--validation)
+
+**Team (CPG No: 35 · TIET Patiala):** Sujal Mallick · Jivitesh Bansal · Ketanpreet Singh · Abhishek Jambla  
+**Mentor:** Mrs. Anju Bala (Professor & Associate Head, CSED)
+
+</div>
 
 ---
 
@@ -90,6 +103,10 @@ $$M_{\text{global}}(c) = \begin{cases}
    the frontier length in metres. The discount is $\prod_k \min(1, d_k / r_s)$ over teammate positions and
    targets (sensor radius $r_s = 5$ m): space a teammate will sense anyway is worth less. This is the
    coordination idea of Burgard et al. (IEEE T-RO 2005), and it spreads the drones out.
+   In addition, the remaining **unknown space is partitioned with k-means**, one region per drone
+   (seeded at each drone's target; Solanas & García, IROS 2004). A frontier in a teammate's region keeps
+   only 15 % of its gain, so each drone explores its own part of the room and helps elsewhere only once
+   its region is exhausted. This is what keeps drones from flying through each other's mapped space.
 4. Reject $f$ if it lies within $r_{\text{lock}} = 2.0$ m of another drone or of another drone's locked region.
 5. Assign the best (drone, frontier) pair, lock a disc of radius $r_{\text{lock}}$ around it, and repeat.
 6. Keep a target for at least 5 s and while it still borders unknown space. Release the lock on arrival
@@ -101,7 +118,9 @@ $$M_{\text{global}}(c) = \begin{cases}
 A* on the fused map, with occupied cells inflated by 0.5 m and unknown cells traversable at double cost,
 followed by line-of-sight smoothing. The controller does pure pursuit at ≤ 0.8 m/s, yaws towards the
 direction of travel (so the forward depth camera sees where the drone flies), adds repulsion inside 1.5 m
-of another drone, and holds position if no `cmd_pose` arrives for 2 s.
+of another drone, and holds position if no `cmd_pose` arrives for 2 s. Inside that 1.5 m safety radius
+the velocity component towards the teammate is removed before the repulsion is added, so two drones can
+never keep closing on each other (`separation_velocity` in `algorithms.py`).
 
 ### 4. Metrics
 
@@ -136,6 +155,39 @@ Optional arguments (they also work with `run_gazebo_swarm.ps1` / `.sh`):
 | `headless:=true rviz:=true` | no Gazebo window, RViz2 only |
 | `sensor_profile:=full` | 320×240 depth at 30 Hz (for GPU machines) |
 | `rgb_bridge:=true` | publish the 640×480 RGB cameras to ROS |
+| `flight_stack:=px4` | one PX4 SITL instance + MAVROS per drone (see below) |
+| `localization:=vslam` | RTAB-Map visual odometry replaces ground truth (see below) |
+| `vslam_drones:=drone_1` | run VSLAM on a subset of drones (laptop CPU budget) |
+| `mapping_range:=5.0` | max depth range written into the maps (default 8 m; shorter = less overlap, slower coverage) |
+| `strict_regions:=true` | a drone never explores a teammate's k-means region |
+
+### PX4 SITL + MAVROS (`flight_stack:=px4`)
+
+One-time setup (asks for your sudo password once), then build PX4:
+```bash
+bash simulation/scripts/install_px4_mavros_deps.sh
+```
+```bash
+cd ~/PX4-Autopilot && make px4_sitl
+```
+
+With `flight_stack:=px4` every drone gets its own **PX4 v1.16 SITL** instance (`MAV_SYS_ID` 1–3,
+MAVLink UDP 14540–14542) that attaches to the spawned Gazebo model and drives its four motor models.
+A **MAVROS** node runs per drone under `/{ns}/mavros`. The swarm flight controller streams world-frame
+velocity setpoints, switches PX4 to OFFBOARD and arms it. PX4's **EKF2 runs GPS-denied**: no GNSS sensor
+exists, GNSS fusion is off, and position, height and yaw come from external vision (ground-truth odometry,
+or VSLAM with `localization:=vslam`). All PX4 parameters, including the mixer geometry of our airframe,
+are in [simulation/config/px4_params.yaml](simulation/config/px4_params.yaml).
+
+### Visual SLAM (`localization:=vslam`)
+
+Each selected drone's depth camera becomes an RGB-D camera, and **RTAB-Map `rgbd_odometry`** tracks
+features on the textured walls, pillars and floor. `coordination/vslam_bridge.py` maps the visual
+odometry into the shared world frame (known take-off pads) and publishes it as `/{ns}/odom`, so mapping,
+planning and allocation run on the **VSLAM estimate instead of ground truth**. With PX4 it also feeds
+EKF2 through `/{ns}/mavros/vision_pose/pose`. The live error against Gazebo ground truth is published
+on `/{ns}/vslam/position_error` (evaluation only). The arena textures come from
+`simulation/worlds/generate_arena.py`. On a laptop, run VSLAM on one drone (`vslam_drones:=drone_1`).
 
 ### What you see in the Gazebo window
 
@@ -148,6 +200,7 @@ Optional arguments (they also work with `run_gazebo_swarm.ps1` / `.sh`):
 | Gold spheres | frontiers: boundary between explored and unexplored space |
 | Coloured rings | 2 m Algorithm 1 exclusion zone around each drone's target |
 | Coloured lines | planned A* path and flown trail of each drone |
+| Coloured diamonds on the floor | centre of each drone's k-means region of the remaining unknown space |
 | Bars above the north wall | coverage (green) and overlap (orange), full length = 100 % |
 
 ### Unit tests
@@ -156,10 +209,19 @@ python3 coordination/test_swarm_coordination.py
 ```
 
 ### Metrics & validation
-The live metrics (`/swarm/metrics/coverage_pct`, `/swarm/metrics/overlap_rate`, RTF) are measured. The
-offline scripts below are **placeholders**: `parse_rosbag.py` does not read the bag yet (it writes
-synthetic trajectories), and `validate.py` plots hard-coded coverage/overlap/speedup values. Don't cite
-their numbers until they are rebuilt (see [mdFiles/evaluation.md](mdFiles/evaluation.md)).
+
+**Verified Headless Gazebo Harmonic 8.15 Run (`85.7 s`, 164 samples, `simple_world.sdf`):**
+- **Coverage:** `50%` at `12.5 s` · `80%` at `21.5 s` · `90%` at `28.5 s` · **99.14% peak** (`99.12%` settled)
+- **Inter-Drone Safety:** Minimum horizontal separation `3.54 m` (strictly above `1.50 m` separation radius, **0 collisions**)
+- **Overlap Rate:** `34.29%` at `90%` coverage · `44.68%` mean · `57.84%` after arena saturation
+- **Path Lengths:** `drone_1` `27.17 m` · `drone_2` `23.65 m` · `drone_3` `26.05 m` (total `76.87 m`)
+
+<div align="center">
+  <img src="CAPSTONE%20Document/figures/exp_coverage_overlap.png" alt="Coverage, Overlap, and Separation" width="49%" />
+  <img src="CAPSTONE%20Document/figures/exp_trajectories.png" alt="Recorded 2D Swarm Trajectories" width="44%" />
+</div>
+
+The live metrics (`/swarm/metrics/coverage_pct`, `/swarm/metrics/overlap_rate`, RTF) are measured directly from ROS 2 topics. The offline scripts below (`validation/parse_rosbag.py` and `validation/validate.py`) are **placeholders** with synthetic trajectories/curves (see [mdFiles/evaluation.md](mdFiles/evaluation.md)).
 ```bash
 python3 validation/parse_rosbag.py --name <path_to_bag>
 ```
@@ -172,13 +234,25 @@ python3 validation/validate.py --dir validation/output
   software rendering of the depth cameras. All nodes use simulation time, so behaviour is unchanged and
   only wall-clock speed is affected. A native Linux host with an NVIDIA GPU (see `docker/sim`) is
   expected to run in real time, but this has not been measured yet.
-- **Overlap:** the 87° / 8 m depth cameras see a large part of a 24 × 20 m room from almost anywhere, so
-  cells seen by two drones are common (about 30–45 % by the time coverage reaches 90 %). Algorithm 1 and
-  gain discounting keep the drones' *targets and paths* apart, which is what the 2 m exclusion zones
-  guarantee.
-- **Flight stack:** Gazebo's built-in velocity controller, not PX4 SITL. `simulation/launch/start_px4_*.sh`
-  and `src/control` are the starting points for a PX4 offboard backend.
-- **Localization:** Gazebo odometry (ground truth). The Isaac ROS VSLAM launch (`vslam/`) is not wired in yet.
+- **Overlap** (cells seen by ≥ 2 drones ÷ explored cells), measured headless:
+
+  | Configuration | Overlap at ~82 % coverage | Overlap at ≥ 90 % | Time to 90 % (sim) |
+  |---|---|---|---|
+  | before partitioning, 8 m | – | ~42 % | ~36 s |
+  | partitioning, 8 m | ~27 % | ~37–47 % | ~32–35 s |
+  | partitioning + strict regions, 5 m | ~23 % | ~43 % | ~56 s |
+
+  Fanned headings keep take-off overlap near 2 %, and partitioning keeps it around 20–25 % during the main
+  exploration. The final sweep for the last scattered pockets of unknown space pushes it above 40 %, so
+  the 15 % target is **not** met with this metric.
+- **PX4 SITL** (`flight_stack:=px4`) was flown headless: all three PX4 instances armed in OFFBOARD with
+  GPS-denied EKF2 (vision only), and the swarm reached 98.8 % coverage.
+- **VSLAM** (`localization:=vslam`, drone_1) was flown headless: RTAB-Map visual odometry drove the drone
+  through a full exploration. It is odometry without loop closure, so it drifts. ATE RMSE was 0.07 m after
+  30 s, 0.28 m after 75 s and 0.56 m after 150 s (max 0.88 m), above the 0.10 m target. Full RTAB-Map
+  SLAM with loop closure is the next step to bound the drift.
+- **Isaac ROS VSLAM** (`vslam/`) is kept for the Jetson hardware. It needs NVIDIA's CUDA container stack
+  and is not supported under WSL, so simulation uses RTAB-Map instead.
 
 ---
 
@@ -188,7 +262,11 @@ python3 validation/validate.py --dir validation/output
 GPS-Denied-Drone/
 ├── simulation/                    # Gazebo Harmonic package
 │   ├── worlds/simple_world.sdf    # Walled indoor arena (single source of truth for RViz too)
-│   ├── models/quadrotor_px4.sdf   # Rotor-physics quadrotor template (__NS__, __COLOR__, depth profile)
+│   ├── models/quadrotor_px4.sdf   # Rotor-physics quadrotor template (Gazebo or PX4 stack, depth / RGB-D)
+│   ├── models/arena_textures/     # Feature-rich textures for VSLAM (from worlds/generate_arena.py)
+│   ├── worlds/generate_arena.py   # Regenerates the textured arena block of simple_world.sdf
+│   ├── config/px4_params.yaml     # GPS-denied EKF2 + mixer parameters for PX4 SITL
+│   ├── scripts/install_px4_mavros_deps.sh  # One-time PX4 / MAVROS / RTAB-Map installer
 │   ├── gui/swarm_gui.config       # Gazebo window layout and camera
 │   └── launch/gazebo_swarm.launch.py  # Gazebo server + GUI + spawn + bridges + swarm stack
 ├── coordination/                  # ROS 2 swarm autonomy package
@@ -199,10 +277,14 @@ GPS-Denied-Drone/
 │   ├── task_allocator.py          # Algorithm 1 frontier assignment
 │   ├── gz_overlay.py              # Swarm view drawn inside the Gazebo window
 │   ├── clock_relay.py             # Gazebo clock -> ROS /clock at 100 Hz
+│   ├── vslam_bridge.py            # RTAB-Map odometry -> /{ns}/odom (+ PX4 vision pose, live error)
 │   ├── swarm_sim_bridge.py        # Gazebo odometry + world SDF -> RViz2 markers and TF
 │   ├── test_swarm_coordination.py # Unit tests for algorithms.py
 │   ├── launch/swarm_coordination.launch.py
 │   └── rviz/swarm_coordination.rviz
+├── CAPSTONE Document/             # Final Capstone Report (capstone final report.tex / .pdf) & guidelines
+├── report/                        # Working LaTeX report drafts, audit scripts, and vector figures
+├── diagrams/                      # Standalone TikZ vector diagram sources (.tex)
 ├── validation/                    # Offline metrics (rosbag -> CSV -> ATE / coverage plots)
 ├── vslam/, sim/                   # Isaac ROS VSLAM + MAVROS launch files (hardware / future work)
 ├── src/                           # C++ packages (PX4 control, mapping, exploration, localization)

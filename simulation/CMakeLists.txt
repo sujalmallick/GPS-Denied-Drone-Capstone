@@ -12,6 +12,7 @@ install(DIRECTORY
   models
   worlds
   gui
+  config
   DESTINATION share/${PROJECT_NAME}
 )
 

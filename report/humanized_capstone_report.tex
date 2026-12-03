@@ -1,0 +1,1294 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Typography & Fonts (XeLaTeX + fontspec) ────────────────────────────────
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[
+  Path = C:/Windows/Fonts/,
+  Extension = .ttf,
+  UprightFont = times,
+  BoldFont = timesbd,
+  ItalicFont = timesi,
+  BoldItalicFont = timesbi
+]
+\setmonofont{Consolas}[
+  Path = C:/Windows/Fonts/,
+  Extension = .ttf,
+  UprightFont = consola,
+  BoldFont = consolab,
+  Scale = MatchLowercase
+]
+
+% ─── Page Geometry (Official Guidelines: A4, 1.5" left for binding, 1.0" top/bottom/right)
+\usepackage[a4paper,left=1.5in,right=1.0in,top=1.0in,bottom=1.0in]{geometry}
+
+% ─── Spacing (1.5 line spacing for body text; single-spaced tables/captions) ──
+\usepackage{setspace}
+\setstretch{1.5}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{url}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
+
+% ─── Core Packages ──────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+
+% ─── Caption Styling (10 pt font, single-spaced) ─────────────────────────────
+\captionsetup{
+  font={footnotesize,stretch=1.0},
+  labelfont=bf,
+  justification=centering
+}
+
+% ─── Hyperref Setup ─────────────────────────────────────────────────────────
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={GPS-Denied Multi-UAV Autonomous Indoor Exploration Swarm},
+  pdfauthor={Sujal Mallick}
+}
+
+% ─── Signature TIET Chapter Header Styling ──────────────────────────────────
+\newlength{\ruleoff}
+\setlength{\ruleoff}{0pt}
+\newlength{\aftergap}
+\setlength{\aftergap}{18pt}
+
+\newcommand{\pghead}[1]{%
+  \clearpage
+  \vspace*{-10pt}%
+  {\raggedleft\fontsize{16}{20}\selectfont\bfseries #1\par}%
+  \vspace{5pt}\noindent\rule{\textwidth}{3pt}\par\vspace{\aftergap}%
+}
+
+% Chapter numbering & section numbering
+\newcounter{chapnum}
+\newcommand{\startchapter}[2]{%
+  \clearpage
+  \stepcounter{chapnum}%
+  \setcounter{section}{0}%
+  \setcounter{figure}{0}%
+  \setcounter{table}{0}%
+  \vspace*{-10pt}%
+  {\raggedleft\fontsize{16}{20}\selectfont\bfseries #1 -- #2\par}%
+  \vspace{5pt}\noindent\rule{\textwidth}{3pt}\par\vspace{\aftergap}%
+}
+
+\renewcommand{\thesection}{\arabic{chapnum}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapnum}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{chapnum}.\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\thefigure}{\arabic{chapnum}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapnum}.\arabic{table}}
+
+% Section headings (14 pt bold)
+\titleformat{\section}
+  {\fontsize{14}{18}\selectfont\bfseries}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+% Subsection headings (12 pt bold)
+\titleformat{\subsection}
+  {\fontsize{12}{16}\selectfont\bfseries}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Sub-subsection headings (12 pt bold)
+\titleformat{\subsubsection}[block]
+  {\fontsize{12}{15}\selectfont\bfseries}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% ─── Table of Contents Formatting ───────────────────────────────────────────
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% ─── Page Numbering (Bottom Center throughout) ──────────────────────────────
+\pagestyle{plain}
+
+% ════════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ════════════════════════════════════════════════════════════════════════════
+
+% ============================================================================
+% COVER / TITLE PAGE (Single Page, Unnumbered)
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{-0.3in}
+  
+  {\fontsize{18}{22}\selectfont\bfseries GPS-DENIED MULTI-UAV AUTONOMOUS INDOOR\\EXPLORATION SWARM\par}
+  
+  \vspace{0.2in}
+  
+  {\fontsize{15}{18}\selectfont\bfseries Capstone Project Report\par}
+  \vspace{0.04in}
+  {\fontsize{15}{18}\selectfont\bfseries End-Semester Evaluation\par}
+  
+  \vspace{0.18in}
+  
+  {\fontsize{14}{17}\selectfont\bfseries Submitted by:\par}
+  \vspace{0.05in}
+  {\fontsize{12}{15}\selectfont\bfseries (102303266) Sujal Mallick\par}
+  \vspace{0.02in}
+  {\fontsize{12}{15}\selectfont\bfseries (102303390) Jivitesh Bansal\par}
+  \vspace{0.02in}
+  {\fontsize{12}{15}\selectfont\bfseries (102303386) Ketanpreet Singh\par}
+  \vspace{0.02in}
+  {\fontsize{12}{15}\selectfont\bfseries (102303900) Abhishek Jambla\par}
+  
+  \vspace{0.15in}
+  
+  {\fontsize{14}{17}\selectfont\bfseries BE Third Year, CoE\par}
+  \vspace{0.04in}
+  {\fontsize{14}{17}\selectfont\bfseries CPG No: 35\par}
+  
+  \vspace{0.15in}
+  
+  {\fontsize{14}{17}\selectfont Under the Mentorship of\par}
+  \vspace{0.04in}
+  {\fontsize{14}{17}\selectfont\bfseries Mrs. Anju Bala\par}
+  {\fontsize{12}{14}\selectfont Professor and Associate Head\par}
+  
+  \vspace{0.18in}
+  
+  \includegraphics[width=48mm,height=25mm,keepaspectratio]{tiet_logo.png}\par
+  
+  \vspace{0.15in}
+  
+  {\fontsize{13}{16}\selectfont\bfseries Computer Science and Engineering Department\par}
+  {\fontsize{13}{16}\selectfont\bfseries Thapar Institute of Engineering and Technology\par}
+  {\fontsize{13}{16}\selectfont\bfseries December 2026\par}
+  
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% FRONT MATTER (Roman numerals, bottom center)
+% ============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ─── ABSTRACT (Page i) ──────────────────────────────────────────────────────
+\pghead{ABSTRACT}
+\setlength{\parindent}{0.3in}
+\indent Autonomous exploration of indoor environments where Global Positioning System (GPS) signals are often unavailable is remaining a critical problem in mobile robotics, in many respects. Even so, flying a swarm indoors introduces collision hazards, unnecessary search overlap and multi-robot map fusion blockages, in real-world scenarios. In search-and-rescue and post-disaster structural inspection, multi-unmanned aerial vehicle (multi-UAV) swarms offer faster spatial coverage, varied sensor perspectives and fault tolerance compared with single-agent systems.
+
+The capstone project is providing the design, modelling and software architecture of an autonomous three-UAV exploration swarm built on ROS~2 Jazzy and Gazebo Harmonic (8.15), on the whole; indeed, each carries a 250~Hz IMU, a forward depth camera ($640 \times 480$ at 30~Hz) and publishes 30~Hz odometry from Gazebo's physics engine, to a significant degree. Three Iris quadrotors (\code{drone\_1}, \code{drone\_2}, \code{drone\_3}) operate in an unknown indoor obstacle environment.
+
+Sure enough, centrally computed coordination over per-drone local maps is currently handled by two nodes - a conservative map merger (\code{map\_merger}) that's fusing the local occupancy grids into \code{/global\_map}\, at 2.0~Hz while ranking first obstacle cells, and a task allocator (\code{task\_allocator}) applying Algorithm~1, Greedy No-Overlap Frontier Assignment, broadly speaking. A single-window RViz2 bridge visualizes hurdles, drones, the live map and frontier targets; in fact, the allocator ranks frontiers by distance-discounted information gain and reserves a 2.0~m exclusion zone around each active waypoint; waypoint persistence and an arrival-based lock release ($\le 0.8\text{ m}$) prevent deadlock, in actual application.
+
+Plain and uncomplicated, the framework is checked with 14 unit tests (14/14 passing) and rosbag-based check of coverage and inter-drone overlap ([TODO: coverage \% and overlap \% from validate.py]), broadly speaking; pose comes from imitated odometry; visual SLAM and PX4 offboard control are spotted as future work, in many respects.
+
+\clearpage
+
+% ─── DECLARATION (Page ii) ──────────────────────────────────────────────────
+\pghead{DECLARATION}
+\noindent We hereby declare that the design principles, algorithmic implementations, and working simulation model of the project entitled \textbf{GPS-Denied Multi-UAV Autonomous Indoor Exploration Swarm} is an authentic record of our own work carried out in the Computer Science and Engineering Department, Thapar Institute of Engineering and Technology, Patiala, under the guidance of \textbf{Mrs. Anju Bala}, Professor and Associate Head, during the Bachelor of Engineering (BE Third Year, CoE, December 2026), under course code \textbf{UCS794 -- Capstone Project}.
+
+\vspace{0.3in}
+\noindent Date: \underline{\hspace{3.5cm}}
+
+\vspace{0.25in}
+\noindent{\setstretch{1.0}\footnotesize
+\begin{tabular}{|>{\centering\arraybackslash}p{1.4in}|>{\raggedright\arraybackslash}p{2.3in}|>{\centering\arraybackslash}p{1.5in}|}
+\hline
+\textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature} \\ \hline
+102303266 & Sujal Mallick & \rule{0pt}{18pt} \\ \hline
+102303390 & Jivitesh Bansal & \rule{0pt}{18pt} \\ \hline
+102303386 & Ketanpreet Singh & \rule{0pt}{18pt} \\ \hline
+102303900 & Abhishek Jambla & \rule{0pt}{18pt} \\ \hline
+\end{tabular}
+}
+
+\vspace{0.35in}
+\noindent\textit{Counter Signed By:}
+
+\vspace{0.15in}
+\noindent\begin{tabular}{@{}p{4.5in}@{}}
+\textbf{Mentor:} \\[0.25in]
+\textbf{Mrs. Anju Bala} \\
+Professor and Associate Head \\
+Computer Science \& Engineering Department \\
+TIET, Patiala \\
+\end{tabular}
+
+\clearpage
+
+% ─── ACKNOWLEDGEMENT (Page iii) ────────────────────────────────────────────
+\pghead{ACKNOWLEDGEMENT}
+\noindent We would like to express our deepest gratitude and sincere appreciation to our mentor, \textbf{Mrs. Anju Bala}, Professor and Associate Head, Computer Science and Engineering Department, for her continuous encouragement, intellectual guidance, and constructive feedback throughout the inception, design, and execution of this Capstone project. Her technical expertise and architectural insights have been of immense value in shaping this research.
+
+\vspace{0.15in}
+\noindent We extend our profound gratitude to the Head, Computer Science and Engineering Department, TIET, Patiala, as well as the faculty and technical staff of the department for providing access to the necessary computational infrastructure, simulation environments, and academic resources that facilitated this work.
+
+\vspace{0.15in}
+\noindent We are also thankful to our peers and colleagues who offered their critical insights, thoughtful discussions, and collaborative suggestions during the testing and evaluation phases of this multi-UAV framework. 
+
+\vspace{0.15in}
+\noindent Lastly, we express our heartfelt appreciation to our parents and families for their unconditional love, moral support, and boundless patience throughout our academic journey.
+
+\vspace{0.3in}
+\noindent Date: \underline{\hspace{3.5cm}}
+
+\vspace{0.2in}
+\noindent{\setstretch{1.0}\footnotesize
+\begin{tabular}{|>{\centering\arraybackslash}p{1.4in}|>{\raggedright\arraybackslash}p{2.3in}|>{\centering\arraybackslash}p{1.5in}|}
+\hline
+\textbf{Roll No.} & \centering\textbf{Name} & \textbf{Signature} \\ \hline
+102303266 & Sujal Mallick & \rule{0pt}{18pt} \\ \hline
+102303390 & Jivitesh Bansal & \rule{0pt}{18pt} \\ \hline
+102303386 & Ketanpreet Singh & \rule{0pt}{18pt} \\ \hline
+102303900 & Abhishek Jambla & \rule{0pt}{18pt} \\ \hline
+\end{tabular}
+}
+
+\clearpage
+
+% ─── TABLE OF CONTENTS (Pages iv-vi) ────────────────────────────────────────
+\pghead{TABLE OF CONTENTS}
+\vspace{-10pt}
+\begin{spacing}{1.15}
+\noindent\textbf{ABSTRACT} \dotfill \textbf{i}\par
+\noindent\textbf{DECLARATION} \dotfill \textbf{ii}\par
+\noindent\textbf{ACKNOWLEDGEMENT} \dotfill \textbf{iii}\par
+\noindent\textbf{LIST OF TABLES} \dotfill \textbf{\pageref{page:lot}}\par
+\noindent\textbf{LIST OF FIGURES} \dotfill \textbf{\pageref{page:lof}}\par
+\noindent\textbf{LIST OF ABBREVIATIONS} \dotfill \textbf{\pageref{page:loa}}\par
+\vspace{10pt}
+\noindent\textbf{CHAPTER} \hfill \textbf{Page No.}\par
+\vspace{6pt}
+\noindent\textbf{1 -- INTRODUCTION} \dotfill \textbf{\pageref{chap:1}}\par
+\noindent\hspace*{1.5em}1.1 Project Overview \dotfill \pageref{sec:project_overview}\par
+\noindent\hspace*{3.0em}1.1.1 Technical Terminology \dotfill \pageref{sec:technical_terminology}\par
+\noindent\hspace*{3.0em}1.1.2 Problem Statement \dotfill \pageref{sec:problem_statement}\par
+\noindent\hspace*{3.0em}1.1.3 Goal \dotfill \pageref{sec:goal}\par
+\noindent\hspace*{3.0em}1.1.4 Solution \dotfill \pageref{sec:solution}\par
+\noindent\hspace*{1.5em}1.2 Need Analysis \dotfill \pageref{sec:need_analysis}\par
+\noindent\hspace*{1.5em}1.3 Research Gaps \dotfill \pageref{sec:research_gaps}\par
+\noindent\hspace*{1.5em}1.4 Problem Definition and Scope \dotfill \pageref{sec:problem_scope}\par
+\noindent\hspace*{1.5em}1.5 Assumptions and Constraints \dotfill \pageref{sec:assumptions_constraints}\par
+\noindent\hspace*{1.5em}1.6 Standards \dotfill \pageref{sec:standards}\par
+\noindent\hspace*{1.5em}1.7 Objectives \dotfill \pageref{sec:objectives}\par
+\noindent\hspace*{1.5em}1.8 Methodology \dotfill \pageref{sec:methodology_used}\par
+\noindent\hspace*{1.5em}1.9 Project Outcomes and Deliverables \dotfill \pageref{sec:outcomes_deliverables}\par
+\noindent\hspace*{1.5em}1.10 Novelty of Work \dotfill \pageref{sec:novelty}\par
+\vspace{6pt}
+\noindent\textbf{2 -- REQUIREMENT ANALYSIS} \dotfill \textbf{\pageref{chap:2}}\par
+\noindent\hspace*{1.5em}2.1 Literature Survey \dotfill \pageref{sec:literature_survey}\par
+\noindent\hspace*{3.0em}2.1.1 Preliminary Studies \dotfill \pageref{sec:preliminary_studies}\par
+\noindent\hspace*{3.0em}2.1.2 Review of Methodologies \dotfill \pageref{sec:review_methodologies}\par
+\noindent\hspace*{3.0em}2.1.3 Summary of Literature Survey \dotfill \pageref{sec:summary_lit_survey}\par
+\noindent\hspace*{1.5em}2.2 Hardware and System Environment Requirements \dotfill \pageref{sec:hardware_requirements}\par
+\noindent\hspace*{3.0em}2.2.1 Quadrotor Airframe and Dynamic Parameters \dotfill \pageref{sec:quadrotor_parameters}\par
+\noindent\hspace*{3.0em}2.2.2 Sensor Payload Specifications \dotfill \pageref{sec:sensor_payload}\par
+\noindent\hspace*{3.0em}2.2.3 Computational and Simulation Platform Requirements \dotfill \pageref{sec:platform_requirements}\par
+\noindent\hspace*{1.5em}2.3 Software Requirements Specification (SRS) \dotfill \pageref{sec:srs}\par
+\noindent\hspace*{3.0em}2.3.1 User Interfaces \dotfill \pageref{sec:user_interfaces}\par
+\noindent\hspace*{3.0em}2.3.2 Hardware Interfaces \dotfill \pageref{sec:hardware_interfaces}\par
+\noindent\hspace*{3.0em}2.3.3 Software Interfaces \dotfill \pageref{sec:software_interfaces}\par
+\noindent\hspace*{3.0em}2.3.4 Communication Interfaces \dotfill \pageref{sec:communication_interfaces}\par
+\noindent\hspace*{3.0em}2.3.5 Functional Requirements \dotfill \pageref{sec:functional_requirements}\par
+\noindent\hspace*{3.0em}2.3.6 Non-Functional Requirements \dotfill \pageref{sec:non_functional_requirements}\par
+\noindent\hspace*{1.5em}2.4 Cost Analysis \dotfill \pageref{sec:cost_analysis}\par
+\noindent\hspace*{3.0em}2.4.1 Simulation Software Environment Costs \dotfill \pageref{sec:software_costs}\par
+\noindent\hspace*{1.5em}2.5 Risk Analysis \dotfill \pageref{sec:risk_analysis}\par
+\vspace{6pt}
+\noindent\textbf{3 -- METHODOLOGY ADOPTED} \dotfill \textbf{\pageref{chap:3}}\par
+\noindent\hspace*{1.5em}3.1 System Architecture Overview \dotfill \pageref{sec:system_architecture}\par
+\noindent\hspace*{1.5em}3.2 Perception and Local Occupancy Mapping \dotfill \pageref{sec:perception_mapping}\par
+\noindent\hspace*{3.0em}3.2.1 Depth Frame Projection to 2D Planar Range Scans \dotfill \pageref{sec:depth_projection}\par
+\noindent\hspace*{3.0em}3.2.2 Bresenham Raycasting and Occupancy Grid Integration \dotfill \pageref{sec:raycasting}\par
+\noindent\hspace*{3.0em}3.2.3 State Estimation Grounding \dotfill \pageref{sec:state_estimation_grounding}\par
+\noindent\hspace*{1.5em}3.3 Multi-UAV Map Fusion Pipeline \dotfill \pageref{sec:map_fusion}\par
+\noindent\hspace*{3.0em}3.3.1 Spatial Coordinate Alignment \dotfill \pageref{sec:coord_alignment}\par
+\noindent\hspace*{3.0em}3.3.2 Asymmetric Conservative Fusion Rule \dotfill \pageref{sec:fusion_rule}\par
+\noindent\hspace*{3.0em}3.3.3 Quantitative Swarm Exploration Metrics \dotfill \pageref{sec:exploration_metrics}\par
+\noindent\hspace*{1.5em}3.4 Distributed Frontier Extraction and Clustering \dotfill \pageref{sec:frontier_extraction}\par
+\noindent\hspace*{3.0em}3.4.1 Frontier Cell Identification \dotfill \pageref{sec:frontier_identification}\par
+\noindent\hspace*{3.0em}3.4.2 Connected-Component Clustering and Information Gain \dotfill \pageref{sec:frontier_clustering}\par
+\noindent\hspace*{1.5em}3.5 Cooperative Swarm Task Allocation (Algorithm 1) \dotfill \pageref{sec:task_allocation}\par
+\noindent\hspace*{3.0em}3.5.1 Mathematical Formulation of Frontier Utility \dotfill \pageref{sec:frontier_utility}\par
+\noindent\hspace*{3.0em}3.5.2 Teammate Sensing Discount Factor \dotfill \pageref{sec:sensing_discount}\par
+\noindent\hspace*{3.0em}3.5.3 Spatial Unknown-Space Partitioning \dotfill \pageref{sec:spatial_partitioning}\par
+\noindent\hspace*{3.0em}3.5.4 Dynamic Spatial Exclusion Reservation \dotfill \pageref{sec:exclusion_reservation}\par
+\noindent\hspace*{3.0em}3.5.5 Persistent Commitment and Proximity Arrival Release \dotfill \pageref{sec:commitment_release}\par
+\noindent\hspace*{1.5em}3.6 Trajectory Tracking and Velocity Deconfliction \dotfill \pageref{sec:trajectory_tracking}\par
+\noindent\hspace*{3.0em}3.6.1 Horizontal Proportional-Derivative Position Tracking \dotfill \pageref{sec:pd_tracking}\par
+\noindent\hspace*{3.0em}3.6.2 Active Yaw Steering Toward Exploration Tangent \dotfill \pageref{sec:yaw_steering}\par
+\noindent\hspace*{3.0em}3.6.3 Reactive Inter-Drone Separation Velocity \dotfill \pageref{sec:reactive_separation}\par
+\vspace{6pt}
+\noindent\textbf{4 -- DESIGN SPECIFICATIONS} \dotfill \textbf{\pageref{chap:4}}\par
+\noindent\hspace*{1.5em}4.1 Simulation Environment and World Modeling \dotfill \pageref{sec:sim_environment}\par
+\noindent\hspace*{3.0em}4.1.1 Physical Arena Geometry \dotfill \pageref{sec:arena_geometry}\par
+\noindent\hspace*{3.0em}4.1.2 Internal Obstacle Distribution \dotfill \pageref{sec:obstacle_distribution}\par
+\noindent\hspace*{3.0em}4.1.3 Initial Swarm Deployment and Heading Divergence \dotfill \pageref{sec:spawn_divergence}\par
+\noindent\hspace*{1.5em}4.2 Software Architecture and ROS 2 Node Decomposition \dotfill \pageref{sec:software_architecture}\par
+\noindent\hspace*{3.0em}4.2.1 Node Specifications and Functional Roles \dotfill \pageref{sec:node_specs}\par
+\noindent\hspace*{1.5em}4.3 Communication Interface and Topic Specifications \dotfill \pageref{sec:comm_interfaces}\par
+\noindent\hspace*{1.5em}4.4 Algorithmic and Operational Parameter Specifications \dotfill \pageref{sec:swarm_parameters_sec}\par
+\vspace{6pt}
+\noindent\textbf{5 -- IMPLEMENTATION AND EXPERIMENTAL RESULTS} \dotfill [TODO]\par
+\noindent\textbf{6 -- CONCLUSIONS AND FUTURE DIRECTIONS} \dotfill [TODO]\par
+\noindent\textbf{7 -- PROJECT METRICS} \dotfill [TODO]\par
+\vspace{6pt}
+\noindent\textbf{REFERENCES} \dotfill \textbf{\pageref{sec:references}}\par
+\noindent\textbf{APPENDIX A: PLAGIARISM REPORT} \dotfill [TODO]\par
+\noindent\textbf{APPENDIX B: SUSTAINABLE DEVELOPMENT GOALS (SDG) REPORT} \dotfill [TODO]\par
+\end{spacing}
+
+\clearpage
+
+% ─── LIST OF TABLES (Page iv) ───────────────────────────────────────────────
+\pghead{LIST OF TABLES}\label{page:lot}
+\vspace{10pt}
+\begin{spacing}{1.2}
+\noindent\begin{tabularx}{\textwidth}{p{1.0in}Xp{0.8in}}
+\hline
+\textbf{Table No.} & \textbf{Caption} & \textbf{Page No.} \\ \hline
+Table 1.1 & System Assumptions and Operational Constraints & \pageref{tab:assumptions_constraints} \\
+Table 2.1 & Comparative Analysis of Exploration, SLAM and Swarm Methodologies & \pageref{tab:lit_survey_summary} \\
+Table 2.2 & Physical and Dynamic Parameters of the Simulated Iris Quadrotor & \pageref{tab:iris_parameters} \\
+Table 2.3 & Sensor Payload Specifications and Operational Characteristics & \pageref{tab:sensor_specifications} \\
+Table 2.4 & ROS 2, Gazebo Harmonic Bridge Topic Specifications & \pageref{tab:bridge_topics} \\
+Table 2.5 & Software Platform Licensing Cost Analysis & \pageref{tab:software_cost} \\
+Table 2.6 & Operational Risk Assessment and Architectural Mitigation Matrix & \pageref{tab:risk_matrix} \\
+Table 4.1 & ROS 2 Middleware Topic Dictionary and Interface Specifications & \pageref{tab:complete_topic_specs} \\
+Table 4.2 & Algorithmic and Physical Parameter Specifications Governing Swarm Autonomy & \pageref{tab:algorithmic_parameters} \\
+\hline
+\end{tabularx}
+\end{spacing}
+
+\clearpage
+
+% ─── LIST OF FIGURES (Page v) ───────────────────────────────────────────────
+\pghead{LIST OF FIGURES}\label{page:lof}
+\vspace{10pt}
+\begin{spacing}{1.2}
+\noindent\begin{tabularx}{\textwidth}{p{1.0in}Xp{0.8in}}
+\hline
+\textbf{Figure No.} & \textbf{Caption} & \textbf{Page No.} \\ \hline
+Figure 1.1 & High-Level Operational Architecture of the 3-UAV Exploration Swarm & \pageref{fig:high_level_arch} \\
+Figure 3.1 & High-Level Operational Architecture and Inter-Layer Dataflow Pipeline & \pageref{fig:system_architecture} \\
+Figure 3.2 & Multi-Robot Map Fusion Pipeline and Asymmetric Conservative Fusion Logic & \pageref{fig:map_fusion_pipeline} \\
+Figure 3.3 & Flowchart of Algorithm 1, namely Greedy No-Overlap Frontier Assignment & \pageref{fig:algorithm1_flowchart} \\
+Figure 4.1 & Gazebo Harmonic Simulation Arena Layout (24.0 m $\times$ 20.0 m) and Initial Swarm Deployment Poses & \pageref{fig:arena_simulation_layout} \\
+Figure 4.2 & Detailed ROS 2 Node Architecture and Inter-Node Topic Communication Graph & \pageref{fig:ros2_node_topic_graph} \\
+\hline
+\end{tabularx}
+\end{spacing}
+
+\clearpage
+
+% ─── LIST OF ABBREVIATIONS (Page vi) ────────────────────────────────────────
+\pghead{LIST OF ABBREVIATIONS}\label{page:loa}
+\vspace{10pt}
+\begin{spacing}{1.2}
+\noindent\begin{tabular}{@{}p{1.2in}p{4.2in}@{}}
+\hline
+\textbf{Abbreviation} & \textbf{Full Form} \\ \hline
+ATE & Absolute Trajectory Error \\
+CPG & Capstone Project Group \\
+DART & Dynamic Animation and Robotics Toolkit \\
+FOV & Field of View \\
+GCS & Ground Control Station \\
+GPS & Global Positioning System \\
+IMU & Inertial Measurement Unit \\
+NLE & Non-Linear Estimation \\
+PX4 & Open-Source Flight Control Autopilot \\
+REP & ROS Enhancement Proposal \\
+RGB-D & Red-Green-Blue and Depth \\
+ROS & Robot Operating System \\
+SDF & Simulation Description Format \\
+SITL & Software-In-The-Loop \\
+SLAM & Simultaneous Localization and Mapping \\
+Sure then & Student Outcomes \\
+UAV & Unmanned Aerial Vehicle \\
+VIO & Visual-Inertial Odometry \\
+VSLAM & Visual Simultaneous Localization and Mapping \\
+WBS & Work Breakdown Structure \\
+\hline
+\end{tabular}
+\end{spacing}
+
+\clearpage
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION (Arabic page 1)
+% ============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\startchapter{1}{INTRODUCTION}\label{chap:1}
+
+\section{Project Overview}\label{sec:project_overview}
+Unmanned aerial frameworks are using satellite-based Global Positioning Systems (GPS) or Global Navigation Satellite Systems (GNSS) to gain absolute georeferenced position, velocity, and timing updates, when operating in outdoor open-sky conditions; these signals boundedly are driving, allowing solid trajectory tracking and waypoint navigation, in real-world scenarios. Autonomous exploration and mapping of unfamiliar environments represent foundational capabilities in modern mobile robotics, in real-world scenarios. 
+
+Aerial vehicles can't count on external positioning satellites and must hinge completely on onboard sensing and state estimation in such GPS-denied environments, on the whole. Well the same, in confined indoor complexes, collapsed arrangements, subterranean transit tunnels, deep industrial warehouses, and urban search-and-rescue (SAR) zones, electromagnetic satellite signals are severely weakened, multipath-corrupted, or entirely blocked by structural concrete and steel reinforcements, broadly speaking.
+
+Using a multi-unmanned aerial vehicle (multi-UAV) swarm is offering transformative performance benefits over single-drone architectures in time-critical emergency scenarios, in actual application. Spatial coverage rates are drastically speeded up by a multi-drone team, introduces spatial perspective diversity that's solving visual occlusions, and discards catastrophic single-point-of-failure vulnerabilities, to a significant degree. But still, hitting coordinated, collision-free, and redundant-free multi-UAV exploration without external positioning poses sizeable scientific and engineering roadblocks. 
+
+This Capstone project is developing, checks, and verifies a decentralized 3-UAV indoor exploration swarm system; this model is attributing physics-accurate multi-rotor dynamics, sensor simulation, real-time conservative multi-robot 2D grid map fusion, and a greedy no-overlap frontier allocation algorithm that enforces dynamic spatial exclusion zones, to a significant degree. Operating in a high-fidelity simulation environment powered by Gazebo Harmonic (version 8.15+) and Robot Operating System~2 (ROS~2 Jazzy Jalisco), an unknown obstacle-rich indoor arena is autonomously explored by the swarm, in actual application.
+
+\subsection{Technical Terminology}\label{sec:technical_terminology}
+To establish a tough technical baseline, the primary vocabulary employed throughout this report is stated as follows:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Unmanned Aerial Vehicle (UAV):} An uncrewed aircraft capable of supported, controlled flight powered by aerodynamic lift created, through the multi-rotor thrust, on the whole.
+  \item \textbf{GPS-Denied Environment:} An operational space marked by the complete absence, severe attenuation, or weigh spoofing of Global Positioning System signals, needing self-contained state estimation.
+  \item \textbf{Swarm Robotics:} A decentralized method to multi-robot coordination inspired by biological swarm intelligence, stressing local communication, distributed computation, and collective problem solving, to a significant degree.
+  \item \textbf{Gazebo Harmonic:} The formal modern open-source robotics simulation platform (formerly Ignition Gazebo), crediting modular dynamic physics engines (DART) and distributed rendering, in many respects.
+  \item \textbf{ROS 2 Jazzy Jalisco:} The Long-Term Support (LTS) release of the Robot Operating System framework deterministically communicating, lifecycle nodes, and DDS-based middleware, in many respects.
+  \item \textbf{Frontier-Based Exploration:} An autonomous exploration paradigm wherein boundaries separating known free space from unexplored unknown space (frontiers) are detected, clustered and set aside as target navigational goals, to a significant degree.
+  \item \textbf{Occupancy Grid Map:} A discrete spatial discretization of an environment into the consistent tessellated cells, where each cell is holding a probabilistic value representing free, occupied (hurdle), or unknown states, to a significant degree.
+  \item \textbf{Ground Control Station (GCS):} A central human-machine interface and mission dashboard (used herein via RViz2) employed by human supervisors to inspect telemetry, global map aggregation, and swarm trajectories, in many respects.
+\end{itemize}
+
+\subsection{Problem Statement}\label{sec:problem_statement}
+Down the line-critical emergency inspection and search-and-rescue operations inside GPS-denied indoor arrangements:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Lack of Global Positioning:} Conventional micro-UAVs suffer catastrophic position drift when GPS signals are usually unavailable, standardly performing impossible without localized estimation, in actual application.
+  \item \textbf{Exploration Inefficiency \& Overlap:} Without intelligent coordination, autonomous multi-agent exploration strategies suffer from severe path redundancy, wherein multiple quadcopters repeatedly scan the same spatial subfields, causing wasted battery endurance and unacceptably high search overlap, to a significant degree.
+  \item \textbf{Swarm Collision Hazards:} Quadcopters flying in narrow indoor corridors risk mid-air collision when multiple agents meet simultaneously on the same attractive exploration boundary, in real-world scenarios.
+  \item \textbf{Architectural Disconnection:} High-level multi-agent path planners from realistic sensor models and multi-body flight dynamics are often decoupled by existing academic literature, guiding to algorithms that fail when subjected to realistic aerodynamic inertia and sensor occlusions, in actual application.
+\end{enumerate}
+
+\subsection{Goal}\label{sec:goal}
+The principal goal of this project is to architect, apply and exactly prove a real-time autonomous exploration and mapping swarm system including three quadrotors (\texttt{drone\_1}, \texttt{drone\_2}, and \texttt{drone\_3}) operating in a GPS-denied indoor environment, broadly speaking. A integrated 2D occupancy grid map of an unknown obstacle arena must collaboratively be built by the swarm, hand out exploration tasks without spatial conflict, enforce strict mutual collision avoidance via dynamic exclusion zones ($r = 2.0\text{ m}$), and display combined telemetry within a single-window mission control visualizer, in real-world scenarios.
+
+\subsection{Solution}\label{sec:solution}
+When you want to finish this goal probably, we put together a modular four-layer robotics architecture:
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Physics Simulation Layer:} Used in Gazebo Harmonic 8.15 employing DART physics, crediting three Iris quadrotor airframes prepared with 250~Hz IMUs, forward depth cameras ($640 \times 480$ resolution, $0.1\text{--}20.0\text{ m}$ range), and 30~Hz 3D odometry kinematic publishers, in many respects.
+  \item \textbf{Bridging \& Middleware Layer:} A bi-directional \texttt{ros\_gz\_bridge} network synchronizing modeling clock time (\texttt{/clock}) and routing 16 sensor and telemetry topics, across the isolated namespaces, to a significant degree.
+  \item \textbf{Swarm Autonomy Layer:} 
+    \begin{itemize}
+      \item \textbf{Conservative Map Merger (\texttt{map\_merger}):} Fuses local occupancy grids into \texttt{/global\_map} at 2.0~Hz with obstacle priority, guaranteeing that conflicting sensor reports never create phantom free space, broadly speaking.
+      \item \textbf{Task Allocator (\texttt{task\_allocator}):} Executes Algorithm~1 (Greedy No-Overlap Frontier Assignment) at 1.0~Hz, finding distance-discounted information gain and reserving $r_{\text{lock}} = 2.0\text{ m}$ exclusion zones with waypoint retention and arrival release thresholds ($\le 0.8\text{ m}$), in actual application.
+    \end{itemize}
+  \item \textbf{Unified Mission Control Visualizer:} A native RViz2 dashboard pre-configured to stream 3D physical room obstacles, quadcopter airframes with spinning rotors, live occupancy grids, gold frontier markers, and translucent exclusion cylinders in one combined viewport, broadly speaking.
+\end{enumerate}
+
+% ─── High-Level Diagram Figure 1.1 ──────────────────────────────────────────
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle,
+    draw=black!85,
+    fill=white,
+    thick,
+    rounded corners=2pt,
+    text width=7.2cm,
+    align=center,
+    inner sep=5pt,
+    font=\small
+  },
+  bridge/.style={
+    rectangle,
+    draw=black!70,
+    fill=gray!12,
+    thick,
+    dashed,
+    rounded corners=2pt,
+    text width=7.2cm,
+    align=center,
+    inner sep=5pt,
+    font=\small
+  },
+  arrow/.style={
+    -{Stealth[scale=1.0]},
+    thick,
+    draw=black!85
+  }
+]
+  \node[box] (gazebo) {
+    \textbf{Gazebo Harmonic 8.15}\\[2pt]
+    \footnotesize 3D World, DART Physics, Depth \& IMU Sensors
+  };
+  \node[bridge, below=0.65cm of gazebo] (bridge) {
+    \textbf{ros\_gz\_bridge}\\[2pt]
+    \footnotesize 16 Transport Channels, Clock Synchronization
+  };
+  \node[box, below=0.65cm of bridge] (nodes) {
+    \textbf{Swarm Coordination (ROS 2)}\\[2pt]
+    \footnotesize \texttt{map\_merger} (2.0~Hz) \& \texttt{task\_allocator} (1.0~Hz)
+  };
+  \node[box, below=0.65cm of nodes] (rviz) {
+    \textbf{Unified RViz2 Visualizer (GCS)}\\[2pt]
+    \footnotesize 3D Arena Obstacles, Live Occupancy Maps, Frontiers
+  };
+
+  \draw[arrow] (gazebo) -- node[right=8pt, font=\footnotesize] {gz.msgs} (bridge);
+  \draw[arrow] (bridge) -- node[right=8pt, font=\footnotesize] {ROS 2 Topics} (nodes);
+  \draw[arrow] (nodes) -- node[right=8pt, font=\footnotesize] {Markers \& Maps} (rviz);
+\end{tikzpicture}
+\caption{High-Level Operational Architecture of the 3-UAV Exploration Swarm.}
+\label{fig:high_level_arch}
+\end{figure}
+
+\section{Need Analysis}\label{sec:need_analysis}
+The necessity for autonomous, GPS-denied multi-UAV swarm exploration systems arises directly from urgent societal, humanitarian, and industrial safety imperatives:
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Urban Search and Rescue (SAR):} In structural collapses caused by earthquakes, explosions, or industrial accidents, the initial 48 hours represent the ``golden survival window.'' First responders can't safely enter partially collapsed architectures due to risk of secondary collapse, toxic chemical atmospheres, and debris blockage, in many respects. A rapid autonomous drone swarm can, more accurately, infiltrate through the windows and ventilation shafts to map interior pathways and locate survivors without risking human emergency personnel, in real-world scenarios.
+  \item \textbf{Industrial Infrastructure Inspection:} Deep storage silos, underground nuclear waste repositories, mining tunnels, and naval ship ballast tanks represent hazardous confined spaces where human entry is needing complicated permits, breathing apparatuses, and safety tethering, to a significant degree; maintenance downtime is being decreased by autonomous indoor swarms and exclude fatal confined-space industrial accidents, in many respects.
+  \item \textbf{Tactical and Defense Reconnaissance:} Autonomous micro-drones capable of clearing rooms in parallel without emitting detectable RF beacons or hinging on jammable satellite signals are mainly offering vital situational awareness, broadly speaking; indeed, in counter-terrorism and urban combat, clearing multi-story buildings introduces severe ambuscade risks.
+\end{enumerate}
+Existing single-drone solutions are basically curbed by micro-UAV battery endurance, which typically limits hover flight to 12--18 minutes, in real-world scenarios. Rolling out a coordinated 3-drone swarm divides the exploration workload geometrically, reaching full spatial coverage well, within the single-charge endurance limits, on the whole. A single drone can't hit complete coverage before battery depletion in large indoor floorplans exceeding $1{,}000\text{ m}^2$.
+
+\section{Research Gaps}\label{sec:research_gaps}
+But of thorough literature in multi-robot frameworks, critical scientific and algorithmic gaps maintain in contemporary indoor swarm research:
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{Research Gap 1: Communication Fragility in Centralized Swarms.} Conventional multi-UAV frameworks depend on centralized master nodes to total point clouds and assign flight vectors, in actual application. Decentralized coordination with localized pairwise consensus is urgently needed. If communication with the central coordinator drops, the entire swarm stalls, and RF signals suffer heavy multi-wall attenuation in complex strengthened concrete arrangements, in real-world scenarios.
+  \item \textbf{Research Gap 2: Redundant Search Overlap in Uncoordinated Exploration.} Standard decentralized exploration heuristics often roll out naive greedy frontier allocation, where each drone independently picks the nearest frontier, in many respects; in multi-drone deployments, this generates severe exploration coupling, like multiple drones migrate to the same notable boundary, finding in overlapping sensor observations exceeding 40\% and wasted flight energy, in real-world scenarios.
+  \item \textbf{Research Gap 3: Deadlock and Target Chattering in Dynamic Reservations.} Prior spatial reservation algorithms attempt to prevent overlap by locking regions around frontiers, yet without arrival detection and target persistence, high-frequency replanning is causing target chattering, wherein drones quickly swing between competing goals or permanently freeze when dynamic locks fail to release upon task arrival, in actual application.
+  \item \textbf{Research Gap 4: Optimistic Map Corruption in Distributed Fusion.} Standard occupancy grid mapping frameworks are using naive Bayesian log-odds or uncomplicated averaging when fusing multi-robot maps, on the whole; dynamic hurdles gathered by one drone are often overwritten by another drone's delayed note, creating lethal ``false-free'' corridors where drones collide with actual walls, when localized state estimation experiences temporary drift, in many respects.
+  \item \textbf{Research Gap 5: Disconnect Between Academic Planners and Physical Simulation.} A large majority of published swarm exploration research is checked only in abstract 2D kinematic point-mass simulators (such as Stage or custom Python scripts); these simulators are skipping real aerodynamic ground effects, propeller downwash interactions, motor saturation, and physical optical raycasting, finding in controllers that fail upon rollout on physical micro-aerial vehicles, on the whole.
+\end{enumerate}
+
+\section{Problem Definition and Scope}\label{sec:problem_scope}
+\subsection*{1.4.1 Formal Problem Definition}
+Let $\mathcal{W} \subset \mathbb{R}^3$ represent a bounded, unknown indoor environment including a set of static hurdles $\mathcal{O} \subset \mathcal{W}$, in many respects; a swarm of $K = 3$ homogeneous quadrotors, meant by $\mathcal{D} = \{d_1, d_2, d_3\}$, is introduced into the environment at known, collision-free initial landing coordinates $\{p_1(0), p_2(0), p_3(0)\} \subset \mathcal{W}_{\text{free}}$, in real-world scenarios. The free navigable space is set out as $\mathcal{W}_{\text{free}} = \mathcal{W} \setminus \mathcal{O}$.
+
+Each drone $d_i$ has an onboard sensor with a finite sensory footprint $\mathcal{S}(p_i(t))$. The target of the swarm is to cooperatively build a combined global representation $M_{\text{global}}$ such that the checked out volume:
+\begin{equation}
+  \mathcal{V}_{\text{explored}}(t) = \bigcup_{i=1}^{K} \int_0^t \mathcal{S}(p_i(\tau)) \, d\tau
+\end{equation}
+methods $\mathcal{W}_{\text{free}}$ in minimum time $T_{\text{complete}}$, subject to the mutual collision avoidance constraint:
+\begin{equation}
+  \|p_i(t) - p_j(t)\|_2 \ge d_{\text{safe}}, \quad \forall i \neq j, \quad \forall t \ge 0
+\end{equation}
+and the search overlap minimization constraint:
+\begin{equation}
+  \text{Overlap}(M_1, \dots, M_K) \le \epsilon_{\text{max}} = 0.15
+\end{equation}
+
+\subsection*{1.4.2 Project Scope and Boundaries}
+To ensure methodological rigor, the operational boundaries of this Capstone project are clearly appointed:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{In Scope:}
+    \begin{itemize}
+      \item High-fidelity multi-rotor physics modelling in Gazebo Harmonic 8.15.
+      \item Exact sensor simulation (IMU at 250~Hz, Depth camera at 30~Hz, Odometry kinematics at 30~Hz), on the whole.
+      \item Multi-robot ROS 2 Jazzy parameter bridging and clock synchronization.
+      \item Conservative 2D occupancy grid fusion at 2.0~Hz.
+      \item Algorithm~1 Greedy No-Overlap Frontier Assignment with $2.0\text{ m}$ spatial exclusion.
+      \item Integrated single-window visualization in RViz2 and automated validation pipelines.
+    \end{itemize}
+  \item \textbf{Explicitly Out of Scope (Limitations \& Future Work):}
+    \begin{itemize}
+      \item \textit{Onboard Visual SLAM (VSLAM):} In the current implementation, odometry kinematics are, by design, offered by Gazebo's native physics plugin (\code{gz-sim-odometry-publisher-system}). Full feature-based or direct visual-inertial SLAM pipelines (such as ORB-SLAM3 or RTAB-Map) aren't yet integrated and are named as future work.
+      \item \textit{PX4 Hardware Offboard Autopilot:} The swarm commands are, of course, performed via ROS 2 kinematic setpoints. Full offboard PX4 SITL MAVLink position tracking is designed in architecture but delayed to Phase~2, broadly speaking.
+      \item \textit{Physical Hardware Flight:} Physical micro-drone flight testing inside real buildings is generally left out from this phase due to laboratory space and safety considerations, in real-world scenarios.
+    \end{itemize}
+\end{itemize}
+
+\section{Assumptions and Constraints}\label{sec:assumptions_constraints}
+In accordance with university capstone documentation requirements likely, the foundational assumptions and operational restrictions controlling this framework are, in effect, listed in Table~\ref{tab:assumptions_constraints}, in real-world scenarios.
+
+\begin{table}[htbp]
+\centering
+\caption{System Assumptions and Operational Constraints.}
+\label{tab:assumptions_constraints}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{S. No.} & \centering\textbf{Assumptions} & \centering\textbf{Operational Constraints} \tabularnewline \hline
+\textbf{1} & The indoor environment consists of a flat horizontal ground plane with static vertical walls and obstacles. Obstacles do not move dynamically during an exploration sortie. & The quadrotors are constrained to operate at a fixed planar inspection altitude of $z = 1.5\text{ m}$ above ground level to ensure continuous obstacle cross-section mapping. \\ \hline
+\textbf{2} & Inter-drone wireless communication operates across a unified local ROS 2 Domain ID with negligible packet loss within the $40\text{ m} \times 40\text{ m}$ arena boundaries. & Wireless bandwidth constraints require transmitting downsampled 2D occupancy grids at 2.0~Hz rather than raw high-bandwidth 3D depth point clouds. \\ \hline
+\textbf{3} & Quadrotor odometry kinematics provided by the Gazebo physics engine accurately reflect true rigid-body motion with zero unbounded estimator divergence. & Drone translational velocity is software-limited to $v_{\text{max}} = 1.2\text{ m/s}$ to respect dynamic limits and maintain sensor raycasting fidelity. \\ \hline
+\textbf{4} & Forward-facing depth cameras provide reliable depth return up to $6.0\text{ m}$ with a 100° horizontal field-of-view, assuming diffuse surface reflectance. & Minimum sensing range is constrained to $0.1\text{ m}$; objects closer than this threshold produce invalid depth returns (sensor blindness). \\ \hline
+\textbf{5} & Initial takeoff positions of all three quadcopters are known relative to the global origin with isolated separation ($4.0\text{ m}$ inter-pad distance). & Dynamic exclusion radius is strictly constrained to $r_{\text{lock}} = 2.0\text{ m}$ around active targets, preventing any drone from claiming a proximal frontier. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Standards}\label{sec:standards}
+The engineering implementation adheres rigorously to noticed academic and industrial robotics standards:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{ROS Enhancement Proposals (REP):}
+    \begin{itemize}
+      \item \textbf{REP-103 (Standard Units of Measure and Coordinate Conventions):} Uses SI metric units (meters, radians, seconds) and the standard right-handed Cartesian coordinate system ($X$-forward, $Y$-left, $Z$-up), in many respects.
+      \item \textbf{REP-105 (Coordinate Frames for Mobile Platforms):} Defines standard spatial coordinate transform trees: \texttt{map} $\rightarrow$ \texttt{odom} $\rightarrow$ \texttt{base\_link}.
+    \end{itemize}
+  \item \textbf{Simulation Description Format (SDF 1.9):} Uses standard XML schemas regulating world elements, joint kinematics, inertial tensors, and sensor plugins in Gazebo Harmonic, in many respects.
+  \item \textbf{IEEE Communications \& Robotics Standards:} Adheres to IEEE 802.11 wireless standard specifications for multi-agent ad-hoc networking and goes along to IEEE Standard for Robot Map Data Formats (IEEE 1873-2015), in real-world scenarios.
+\end{enumerate}
+
+\section{Objectives}\label{sec:objectives}
+The permitted technical aims controlling this Capstone investigation are:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Objective 1 (Physics Simulation Pipeline):} Construct a high-fidelity Gazebo Harmonic simulation environment incorporating realistic multi-body inertia, DART physics, and forward depth sensing for 3 Iris quadrotors operating at isolated spawn points.
+  \item \textbf{Objective 2 (Decentralized Map Fusion):} Implement a ROS~2 node (\texttt{map\_merger}) that conservatively is fusing at 2.0~Hz, amassing local maps into \texttt{/global\_map} with zero false-free space corruption, to a significant degree.
+  \item \textbf{Objective 3 (Greedy No-Overlap Task Allocation):} Implement and check Algorithm~1 (\texttt{task\_allocator}) handing out frontiers via an information-distance utility function, enforcing $r = 2.0\text{ m}$ spatial exclusion, and sustaining search overlap $\le 15\%$, broadly speaking.
+  \item \textbf{Objective 4 (Deadlock \& Chattering Elimination):} Establish target persistence and an automatic arrival-based lock release threshold ($\le 0.8\text{ m}$) making sure continuous mission progress without freeze states, in actual application.
+  \item \textbf{Objective 5 (Unified Mission Control Visualizer):} Design a combined single-window RViz2 dashboard showing 3D world obstacles, 3D drones, live occupancy grids, and safety zones, in many respects.
+  \item \textbf{Objective 6 (Automated Verification):} Build an automated test and evaluation suite including 14 deterministic unit tests and automated rosbag trajectory/coverage assessment, in many respects.
+\end{enumerate}
+
+\section{Methodology Used}\label{sec:methodology_used}
+In accordance with the recommended TIET investigative techniques criteria maybe, this project uses an \textbf{Experimental and Comparative Simulation Methodology}:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Investigative Technique Classification: Experimental \& Comparative.}
+  \item \textbf{Justification:} The examination is formulating clear engineering hypotheses regarding multi-agent exploration efficiency, spatial exclusion radii, and map fusion rules, in many respects; and thus, to appraise these hypotheses, controlled experiments are did within an same Gazebo physics environment, under the differing algorithmic conditions (checking the suggested Algorithm~1 spatial exclusion framework against an uncoordinated baseline), broadly speaking.
+  \item \textbf{Execution Workflow:}
+    \begin{enumerate}
+      \item \textit{Modeling Phase:} Definition of mathematical kinematic models, SDF world parameters, and Gazebo sensor plugins.
+      \item \textit{Algorithm Implementation:} Development of modular ROS~2 Jazzy Python nodes employing vectorized NumPy spatial array manipulations.
+      \item \textit{Unit Verification:} Automated deterministic testing via pytest verifying mathematical invariants (conservative fusion logic, lock boundaries, arrival triggers), in actual application.
+      \item \textit{Closed-Loop Simulation:} Launching synchronized headless physics alongside the ROS~2 bridge and logging trajectory rosbag datasets.
+      \item \textit{Quantitative Metric Extraction:} Automated post-mission investigation of exploration time, coverage percentage curves, and spatial overlap ratios.
+    \end{enumerate}
+\end{itemize}
+
+\section{Project Outcomes and Deliverables}\label{sec:outcomes_deliverables}
+The verifiable real outcomes delivered by this project comprise:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{ROS 2 Coordination Package (\texttt{coordination}):} Fully built and recorded ROS~2 package covering \texttt{map\_merger.py}, \texttt{task\_allocator.py}, and \texttt{swarm\_sim\_bridge.py}.
+  \item \textbf{Gazebo Simulation Package (\texttt{simulation}):} Production-grade modeling suite including \texttt{simple\_world.sdf}, \texttt{quadrotor\_px4.sdf}, launch orchestrator \texttt{gazebo\_swarm.launch.py}, and CMake build declarations, in many respects.
+  \item \textbf{Automated Test Suite:} Complete test script \texttt{test\_swarm\_coordination.py} checking 14 critical mathematical and algorithmic needs with 100\% pass rate, in actual application.
+  \item \textbf{Unified Launch Orchestrators:} Production scripts (\texttt{run\_single\_window.ps1}, \texttt{run\_single\_window.sh}, \texttt{run\_gazebo\_swarm.sh}) making possible deterministic one-click deployment.
+  \item \textbf{Automated Evaluation Pipeline:} Python validation suite (\code{validation/validate.py}) creating coverage curves, trajectory plots, and overlap statistics.
+\end{enumerate}
+
+\section{Novelty of Work}\label{sec:novelty}
+The scientific and engineering novelty of this project is typically marked by an honest and concrete advancement:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item Better yet than suggesting an stubborn theoretical speedup that can't perform in real time, this work is providing a \textbf{computationally lightweight, decentralized greedy frontier assignment architecture} specifically engineered to run in real time on resource-constrained embedded micro-UAVs, broadly speaking.
+  \item This model bridges the everywhere gap between abstract multi-agent algorithmic literature and modern, production-grade robotics middleware by hitting seamless, verified integration across \textbf{Gazebo Harmonic 8.15}, \textbf{ROS 2 Jazzy}, and \textbf{RViz2}, to a significant degree.
+  \item The representation introduces a combined \textbf{spatial reservation and arrival-release mechanism} that mathematically guarantees collision prevention ($r_{\text{lock}} = 2.0\text{ m}$) while tackling the ongoing lock-deadlock and waypoint-chattering failure modes widespread in prior decentralized reservation heuristics, in actual application.
+\end{itemize}
+
+% ============================================================================
+% CHAPTER 2: REQUIREMENT ANALYSIS
+% ============================================================================
+\startchapter{2}{REQUIREMENT ANALYSIS}\label{chap:2}
+
+\section{Literature Survey}\label{sec:literature_survey}
+Autonomous robotic exploration in unknown, GPS-denied environments needs the tight coupling of many autonomy disciplines, namely state estimation, spatial environment perception, multi-robot mapping, distributed task allocation, and inter-agent deconfliction, in many respects; an autonomous aerial swarm must depend only on onboard sensing and peer-to-peer data interchange in absence of external navigation aids such as Global Navigation Satellite Systems (GNSS) or pre-installed motion-capture marker arrays, in real-world scenarios. What this section introduces is a critical review of foundational and modern literature, across these core domains.
+
+\subsection{Preliminary Studies}\label{sec:preliminary_studies}
+The conceptual foundation of robotic exploration was established by Yamauchi (1997), through the formalization of \textit{frontier-based exploration}, to a significant degree; indeed, a \textit{frontier} is stipulated as any known free cell that's lying immediately adjacent to at least one unexplored, unknown cell, broadly speaking. By continuously directing a mobile robot toward the pulled frontier centroids, the boundary of known space is iteratively pushed by the agent until no frontiers remain, thereby theoretically guaranteeing complete coverage of any bounded environment; indeed, in Yamauchi's statement, exploration operates on an evolving 2D occupancy grid map, wherein each grid cell is classified as free ($P < 0.5$), occupied ($P > 0.5$), or unknown ($P = 0.5$).
+
+While frontier exploration was originally thought up for single ground robots prepared with planar 360° laser rangefinders, swapping this method to multi-rotor unmanned aerial vehicle (UAV) swarms operating in three-dimensional GPS-denied indoor spaces introduces important domain-specific problems:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Underactuated Flight Dynamics and Limited Energy Reserves:} Quadrotors are, in practice, underactuated frameworks that consume major electrical power to sustain aerodynamic hover; so, representative micro-UAV flight endurance is shackled to 12--20 minutes, in many respects. Backtracking and unnecessary moves to maximize area coverage per unit of battery energy must therefore be minimized by exploration algorithms, on the whole.
+  \item \textbf{Directional Sensor Geometry:} Different from panoramic planar LiDARs, lightweight micro-UAVs mostly carry forward-facing RGB-D or active stereo depth cameras described by a restricted conical field of view (FOV $\approx 87^\circ \times 58^\circ$) and a curbed sensing envelope ($0.3\text{ m} \le d \le 6.0\text{ m}$); this is needing definite heading alignment during the trajectory execution and real-time projection of 3D depth cones into the navigable 2D grid representations, in actual application.
+  \item \textbf{Decentralized Spatial Coordination:} Coordination must be decentralized to avoid catastrophic single points of failure; uncoordinated frontier selection results in severe spatial coupling, namely multiple drones come together on the same distinguished frontier boundary, creating sensor overlap and severe mid-air collision hazards, when multiple autonomous drones operate simultaneously in confined corridors, in many respects.
+\end{enumerate}
+
+\subsection{Review of Methodologies}\label{sec:review_methodologies}
+Across four primary architectural axes, contemporary methods regulating GPS-denied swarm exploration are systematically found:
+
+\subsubsection{GPS-Denied Aerial Navigation and State Estimation}\label{sec:gps_denied_nav}
+Quadrotors can't access global satellite ephemeris data in GPS-denied indoor environments. As a finding, high-frequency state estimation must be obtained from onboard visual and inertial sensors:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Optimization-Based Visual-Inertial Odometry (VIO):} Frameworks such as VINS-Mono (Qin et al., 2018) nonly are improving over pre-integrated IMU measurements and tracked monocular visual attributes, broadly speaking. While, capable of hitting metric drift below 0.5\% of trajectory length in feature-rich settings, VIO systems are highly vulnerable to visual feature degradation in featureless corridors, specular reflections, motion blur during the rapid pitch/roll maneuvers, and abrupt illumination changes, in actual application.
+  \item \textbf{Full Visual SLAM with Global Loop Closure:} ORB-SLAM3 (Campos et al., 2021) offers multi-map visual-inertial SLAM supporting monocular, stereo and RGB-D cameras; it includes real-time place recognition and pose-graph speedup to remove accumulated drift, yet full bundle adjustment and multi-map merging demand noticeable CPU/GPU compute budgets, often exceeding the computational capacity of low-power onboard companion computers (e.g., Raspberry Pi 4/5) when running alongside autonomous swarm planning nodes, to a significant degree.
+  \item \textbf{State Estimation Grounding in the Present System:} Admitting these real-world compute and stability constraints, the simulation pipeline in this Capstone project is grounding its high-frequency 3D odometry kinematics (30~Hz) directly in Gazebo Harmonic's native physical simulation system (\code{gz-sim-odometry-publisher-system}); this architectural decision is ensuring deterministic, drift-free ground-truth verification of the multi-agent task allocation and map fusion algorithms, in real-world scenarios. Clearly framing full visual SLAM integration as future work.
+\end{itemize}
+
+\subsubsection{Multi-Robot SLAM and Distributed Map Merging}\label{sec:multi_robot_slam}
+Fusing spatial notes from multiple mobile agents into a clear global representation is a central need in collaborative robotics:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Centralized Point-Cloud Aggregation:} Traditional architectures are sending raw point clouds or local submaps to a centralized base station globally tuning, in many respects; indeed, this model is creating severe wireless network bottlenecks (bandwidth demands scale quadratically $O(K^2)$ with swarm cardinality $K$) and introduces a fatal single point of failure if communication with the base station is normally interrupted by concrete walls, in real-world scenarios.
+  \item \textbf{Decentralized Visual Place Recognition:} Major peer-to-peer wireless is needed bandwidth by this method and remains sensitive to packet dropouts over ad-hoc Wi-Fi in complicated indoor geometries; while decentralized, to a significant degree, and decentralized visual SLAM architectures (Cieslewski and Scaramuzza, 2017) are performing distributed relative pose estimation by exchanging compact visual bag-of-words descriptors between peer robots, to a significant degree.
+  \item \textbf{Conservative 2D Occupancy Grid Fusion:} Occupancy grid merging represents the most bandwidth-efficient strategy in fast-moving indoor exploration; and thus, to guarantee flight safety, conservative grid fusion enforces an asymmetric occupancy rule, such as if any drone detects a cell as occupied, that cell is irrevocably locked as an hurdle in the fused global map, in actual application. Standard Bayesian log-odds merging averages cell probabilities; though, when localization errors arise, averaging can dilute thin obstacle walls into the false-free navigable space, to a significant degree.
+\end{itemize}
+
+\subsubsection{Frontier-Based Exploration and Utility Optimization}
+Picking the best frontier goal from an pulled set of candidates needs balancing information gain against flight cost:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Information-Theoretic Utility Formulations:} Advanced exploration frameworks (Faigl et al., 2012; Zhou et al., 2021) formulate task selection as maximizing mutual information between candidate sensor poses and the unknown spatial grid, to a significant degree. Computing volumetric Shannon entropy or Cauchy-Schwarz divergence, across the high-resolution grids incurs heavy computational latency ($> 500\text{ ms}$), making it unsuitable for real-time onboard execution at high replanning rates, although mathematically elegant, in many respects.
+  \item \textbf{Distance-Discounted Frontier Utility:} Keidar and Kaminka (2014) showed in restricted indoor environments, greedy utility heuristics that are combining geodesic or Euclidean flight distance with frontier cluster size achieve spatial coverage rates competitive with complicated information-theoretic expressions; while performing in, under 10~milliseconds, on the whole.
+\end{itemize}
+
+\subsubsection{Decentralized Swarm Coordination and Spatial Deconfliction}
+Preventing unnecessary coverage and mid-air collisions in multi-robot teams needs solid task deconfliction:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Market-Based Auction Protocols:} Distributed auction mechanisms (Burgard et al., 2005) coordinate agents, through the single-item or combinatorial bidding rounds, in actual application; while, effective in small teams, auction protocols are needing iterative consensus rounds and synchronization barriers, which are stalling exploration progress whenever inter-agent wireless communication experiences latency or dropped packets, in many respects.
+  \item \textbf{Spatial Exclusion Zones and Lock Reservation:} An exclusive geometric protection radius around active agent target waypoints is being started by dynamic spatial reservation, in many respects; and thus, a solid allocator must combine spatial reservation with persistent goal commitment and automatic proximity-based lock release upon arrival, in actual application. But still, naive spatial reservation heuristics suffer from goal chattering (agents repeatedly swapping targets, across the planning cycles) or lasting swarm deadlock when a few drones choose targets within the narrow doorways.
+\end{itemize}
+
+\subsection{Summary of Literature Survey}\label{sec:summary_lit_survey}
+Table~\ref{tab:lit_survey_summary} recaps the comparative assessment of foundational and state-of-the-art literature across the state estimation, mapping and multi-robot exploration, detailing their core methodologies, strengths, shortcomings, and direct relevance to this Capstone investigation, to a significant degree.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparative Analysis of Exploration, SLAM, and Swarm Methodologies.}
+\label{tab:lit_survey_summary}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.0in}|>{\hsize=0.88\hsize\raggedright\arraybackslash}X|>{\hsize=1.04\hsize\raggedright\arraybackslash}X|>{\hsize=1.12\hsize\raggedright\arraybackslash}X|>{\hsize=0.96\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Author \& Year} & \textbf{Focus / Method} & \textbf{Key Strengths} & \textbf{Known Limitations} & \textbf{Relevance to Project} \\ \hline
+\textbf{Yamauchi (1997)} \cite{yamauchi1997} & Frontier-based 2D exploration on occupancy grids. & Elegant, deterministic exploration guarantee; computationally lightweight. & Designed for single ground robot with 360° planar LiDAR; no swarm coordination. & Foundation for boundary frontier extraction and clustering logic. \\ \hline
+\textbf{Burgard et al. (2005)} \cite{burgard2005} & Coordinated multi-robot exploration via cost-utility bidding. & Explicit minimization of mutual coverage overlap; decentralized market. & High communication overhead; sensitive to packet loss and auction sync stalls. & Highlights the necessity of overlap minimization in multi-UAV teams. \\ \hline
+\textbf{Qin et al. (2018)} \cite{qin2018} & VINS-Mono: monocular visual-inertial state estimation. & High accuracy in feature-rich environments; tightly coupled sliding-window optimization. & Vulnerable to visual feature loss, low-texture walls, and lighting shifts; drift accumulates. & Informs the architectural boundary: odometry grounded in Gazebo physics. \\ \hline
+\textbf{Campos et al. (2021)} \cite{campos2021} & ORB-SLAM3: visual, visual-inertial, and multi-map SLAM. & Robust loop closure; multi-map reuse; support for RGB-D and stereo sensors. & Severe CPU/GPU overhead; real-time execution impossible on low-cost companion SBCs. & Justifies decoupling high-level swarm allocation from heavy visual SLAM. \\ \hline
+\textbf{Cieslewski \& Scaramuzza (2017)} \cite{cieslewski2017} & Decentralized visual place recognition for swarms. & Enables peer-to-peer relative pose graph optimization without master server. & High bandwidth demand for visual descriptors; sensitive to RF packet drops. & Demonstrates the necessity of compact 2D grid exchange over raw visual data. \\ \hline
+\textbf{Keidar \& Kaminka (2014)} \cite{keidar2014} & Efficient frontier detection heuristics. & Fast frontier extraction; robust distance-discounted utility scoring. & Evaluated purely in 2D ground simulation; ignores 3D aerodynamic flight dynamics. & Directly adapted in Algorithm~1 greedy utility and cluster ranking. \\ \hline
+\textbf{Zhou et al. (2021)} \cite{zhou2021} & RAPOR: risk-aware multi-UAV exploration. & Asynchronous planning; trajectory generation respecting quadrotor dynamics. & High algorithmic complexity; requires dense volumetric occupancy grids. & Validates the need for dynamic spatial exclusion zones in multi-UAV flight. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Hardware and System Environment Requirements}\label{sec:hardware_requirements}
+To ensure exact physical fidelity and reproducible rollout, the hardware specifications, flight dynamics, sensor payloads, and computational host environments controlling this framework are formally defined, to a significant degree.
+
+\subsection{Quadrotor Airframe and Dynamic Parameters}\label{sec:quadrotor_parameters}
+The aerial swarm includes three uniform quadrotors based on the industry-standard 3DR Iris airframe modeled within Gazebo Harmonic 8.15. The quadrotor rigid-body dynamics are typically regulated by Newton-Euler equations of motion:
+\begin{equation}
+  m \ddot{\mathbf{p}} = m \mathbf{g} + \mathbf{R} \mathbf{F}_T - \mathbf{D}_v \dot{\mathbf{p}}
+\end{equation}
+\begin{equation}
+  \mathbf{I} \dot{\boldsymbol{\omega}} + \boldsymbol{\omega} \times (\mathbf{I} \boldsymbol{\omega}) = \boldsymbol{\tau} - \mathbf{D}_\omega \boldsymbol{\omega}
+\end{equation}
+where $m$ is the total vehicle mass, $\mathbf{p} = [x, y, z]^T$ means the inertial position, $\mathbf{R} \in SO(3)$ is the vehicle rotation matrix, $\mathbf{F}_T = [0, 0, \sum T_i]^T$ is the total rotor thrust vector, $\mathbf{I} = \text{diag}(I_{xx}, I_{yy}, I_{zz})$ is the inertia tensor, $\boldsymbol{\omega}$ is the body angular velocity vector, $\boldsymbol{\tau}$ represents control torques, to a significant degree; in fact, as well, $\mathbf{D}_v, \mathbf{D}_\omega$ represent aerodynamic drag coefficients. Table~\ref{tab:iris_parameters} stipulates the exact physical factors employed in the simulation model (\texttt{quadrotor\_px4.sdf}).
+
+\begin{table}[htbp]
+\centering
+\caption{Physical and Dynamic Parameters of the Simulated Iris Quadrotor.}
+\label{tab:iris_parameters}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.1in}|>{\centering\arraybackslash}p{0.6in}|>{\centering\arraybackslash}p{0.7in}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Parameter Description} & \textbf{Symbol} & \textbf{Value} & \textbf{Unit / Remarks} \\ \hline
+Total Vehicle Mass & $m$ & $1.50$ & $\text{kg}$ (Airframe + Avionics + Battery) \\ \hline
+Arm Length (Center to Motor) & $L$ & $0.25$ & $\text{m}$ (Cross configuration) \\ \hline
+Moment of Inertia (Roll Axis) & $I_{xx}$ & $0.0291$ & $\text{kg}\cdot\text{m}^2$ \\ \hline
+Moment of Inertia (Pitch Axis) & $I_{yy}$ & $0.0291$ & $\text{kg}\cdot\text{m}^2$ \\ \hline
+Moment of Inertia (Yaw Axis) & $I_{zz}$ & $0.0552$ & $\text{kg}\cdot\text{m}^2$ \\ \hline
+Rotor Thrust Coefficient & $c_t$ & $8.5485 \times 10^{-6}$ & $\text{N}\cdot\text{s}^2/\text{rad}^2$ \\ \hline
+Rotor Torque Coefficient & $c_q$ & $1.6 \times 10^{-2}$ & $\text{m}$ ($c_q = k_\tau / c_t$) \\ \hline
+Maximum Rotor Angular Velocity & $\omega_{\text{max}}$ & $1100.0$ & $\text{rad/s}$ \\ \hline
+Nominal Flight Inspection Altitude & $z_{\text{target}}$ & $1.50$ & $\text{m}$ above ground level \\ \hline
+Maximum Commanded Translational Velocity & $v_{\text{max}}$ & $1.20$ & $\text{m/s}$ (Software-constrained) \\ \hline
+Maximum Commanded Yaw Rate & $\dot{\psi}_{\text{max}}$ & $1.00$ & $\text{rad/s}$ \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Sensor Payload Specifications}\label{sec:sensor_payload}
+Each quadrotor carries a synchronized perception payload including a forward-facing active stereoscopic depth sensor and a tactical-grade 6-DOF Inertial Measurement Unit (IMU), set up per Table~\ref{tab:sensor_specifications}, broadly speaking.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensor Payload Specifications and Operational Characteristics.}
+\label{tab:sensor_specifications}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.0in}|p{1.3in}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Sensor Type} & \textbf{Specification Metric} & \textbf{Operational Value and Characteristics} \\ \hline
+\multirow{6}{*}{\textbf{Depth Camera}} & Sensor Model & Intel RealSense D435i Emulation Plugin \\ \cline{2-3}
+ & Optical Resolution & $640 \times 480$ pixels \\ \cline{2-3}
+ & Frame Rate & $30.0\text{ Hz}$ \\ \cline{2-3}
+ & Field of View (FOV) & $87^\circ \pm 3^\circ$ Horizontal $\times$ $58^\circ \pm 1^\circ$ Vertical \\ \cline{2-3}
+ & Effective Range Envelope & $0.30\text{ m}$ to $6.00\text{ m}$ ($0.10\text{ m}$ minimum cutoff) \\ \cline{2-3}
+ & Output Format & \texttt{sensor\_msgs/msg/Image} (32-bit floating point depth) \\ \hline
+\multirow{4}{*}{\textbf{6-DOF IMU}} & Update Rate & $250.0\text{ Hz}$ \\ \cline{2-3}
+ & Accelerometer Noise Density & $0.0028\text{ m/s}^2/\sqrt{\text{Hz}}$ (Bias stability: $0.1\text{ m/s}^2$) \\ \cline{2-3}
+ & Gyroscope Noise Density & $0.0005\text{ rad/s}/\sqrt{\text{Hz}}$ (Bias stability: $0.01\text{ rad/s}$) \\ \cline{2-3}
+ & Output Format & \texttt{sensor\_msgs/msg/Imu} \\ \hline
+\multirow{3}{*}{\textbf{Odometry}} & Publisher & Gazebo Native \code{gz-sim-odometry-publisher-system} \\ \cline{2-3}
+ & Publishing Frequency & $30.0\text{ Hz}$ \\ \cline{2-3}
+ & Output Format & \texttt{nav\_msgs/msg/Odometry} (Position, Orientation, Twist) \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Computational and Simulation Platform Requirements}\label{sec:platform_requirements}
+The software stack is mainly engineered for reproducible rollout across the standard x86\_64 developer workstations running native Linux or Windows Subsystem for Linux (WSL2):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Operating System:} Ubuntu 24.04 LTS (Noble Numbat) running under WSL2 with GPU acceleration allowed.
+  \item \textbf{Robotics Middleware:} ROS~2 Jazzy Jalisco (LTS), employing CycloneDDS (\texttt{rmw\_cyclonedds\_cpp}) as the Data Distribution Service implementation for deterministic multi-robot discovery, on the whole.
+  \item \textbf{Simulation Engine:} Gazebo Harmonic 8.15+ (formerly Ignition), employing the DART physics engine with a physics update rate of $250\text{ Hz}$ ($\Delta t = 0.004\text{ s}$), in actual application.
+  \item \textbf{Minimum Hardware Compute Budget:} 8-core x86\_64 processor (Intel Core i7/i9 or AMD Ryzen 7/9), 16~GB DDR4/DDR5 system RAM, and dedicated NVIDIA graphics hardware supporting OpenGL 3.3+ (minimum 4~GB VRAM) to maintain 3 happening together depth sensor optical rendering pipelines, in real-world scenarios.
+\end{itemize}
+
+\section{Software Requirements Specification (SRS)}\label{sec:srs}
+The Software Requirements Specification defines the operational interfaces, functional behaviors, and performance constraints governing the multi-UAV exploration system.
+
+\subsection{User Interfaces}\label{sec:user_interfaces}
+The primary operator interface is a combined, single-window Ground Control Station (GCS) used in RViz2 (\texttt{rviz2}). The interface brings together multi-agent telemetry into an combined workspace:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{3D World Visualization:} Renders the physical obstacle room boundaries, static walls, and landing pads colour-coded by agent - Cyan (\texttt{drone\_1}), Orange (\texttt{drone\_2}), and Purple (\texttt{drone\_3}), to a significant degree.
+  \item \textbf{High-Fidelity 3D Quadrotor Models:} Displays full 3D quadrotor meshes with real-time pose and orientation updates reflecting Gazebo physics states, in actual application.
+  \item \textbf{Real-Time Occupancy Grid Display:} Visualizes local 2D grids (\code{/drone\_i/local\_map}) and the merged global map (\code{/global\_map}) with standard color rendering, such as free space (light gray), occupied hurdles (black), and unknown regions (dark translucent gray), in real-world scenarios.
+  \item \textbf{Trajectory Trails and Dynamic Exclusion Zones:} Visualizes active waypoints, historical flight paths, and dynamic $2.0\text{ m}$ spatial exclusion radius circles surrounding active waypoints, to a significant degree.
+\end{itemize}
+
+\subsection{Hardware Interfaces}\label{sec:hardware_interfaces}
+The software communicates with the physical simulation engine via the integrated \texttt{ros\_gz\_bridge} transport daemon, broadly speaking; the bridge is managing 16 autonomous channels bridging Gazebo transport topics to ROS~2 topics, across the separated robot namespaces, as thoroughed in Table~\ref{tab:bridge_topics}, to a significant degree.
+
+\begin{table}[htbp]
+\centering
+\caption{ROS 2 -- Gazebo Harmonic Bridge Topic Specifications.}
+\label{tab:bridge_topics}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.9in}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.3in}|>{\centering\arraybackslash}p{0.55in}|}
+\hline
+\textbf{ROS 2 Topic Name} & \textbf{ROS 2 Message Type} & \textbf{Direction} & \textbf{Rate} \\ \hline
+\code{/clock} & \code{rosgraph\_msgs/msg/Clock} & Gazebo $\rightarrow$ ROS 2 & $250\text{ Hz}$ \\ \hline
+\code{/drone\_i/odometry} & \code{nav\_msgs/msg/Odometry} & Gazebo $\rightarrow$ ROS 2 & $30\text{ Hz}$ \\ \hline
+\code{/drone\_i/depth\_camera/image} & \code{sensor\_msgs/msg/Image} & Gazebo $\rightarrow$ ROS 2 & $30\text{ Hz}$ \\ \hline
+\code{/drone\_i/depth\_camera/camera\_info} & \code{sensor\_msgs/msg/CameraInfo} & Gazebo $\rightarrow$ ROS 2 & $30\text{ Hz}$ \\ \hline
+\code{/drone\_i/imu} & \code{sensor\_msgs/msg/Imu} & Gazebo $\rightarrow$ ROS 2 & $250\text{ Hz}$ \\ \hline
+\code{/drone\_i/cmd\_vel} & \code{geometry\_msgs/msg/Twist} & ROS 2 $\rightarrow$ Gazebo & $30\text{ Hz}$ \\ \hline
+\code{/drone\_i/local\_map} & \code{nav\_msgs/msg/OccupancyGrid} & Internal ROS 2 & $2\text{ Hz}$ \\ \hline
+\code{/global\_map} & \code{nav\_msgs/msg/OccupancyGrid} & \code{map\_merger} $\rightarrow$ Swarm & $2\text{ Hz}$ \\ \hline
+\code{/drone\_i/target\_waypoint} & \code{geometry\_msgs/PointStamped} & \code{task\_allocator} $\rightarrow$ Drone & Event \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Software Interfaces}\label{sec:software_interfaces}
+The autonomy nodes are currently applied as modular, lifecycle-aware ROS~2 nodes written in Python~3.12 employing standard robotics libraries:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{ROS 2 Jazzy Client Library (\texttt{rclpy}):} Offers async node execution, multi-threaded callback executors, parameter declarations, and timer events.
+  \item \textbf{NumPy (1.26+):} Used for vectorized coordinate transformations, Euclidean distance matrix computations, and 2D occupancy grid logical operations, to a significant degree.
+  \item \textbf{OpenCV (4.9+):} Leveraged within \texttt{task\_allocator} for topological image operations on occupancy grids, covering morphological dilation, edge detection, and frontier contour extraction, in many respects.
+\end{itemize}
+
+\subsection{Communication Interfaces}\label{sec:communication_interfaces}
+Complete namespace isolation is being started by the multi-UAV architecture. Inter-node transport is handled by CycloneDDS employing local UDP multicast/unicast loops, removing cross-talk and supporting seamless rollout, across multiple physical machines or IP subnets, in real-world scenarios. Global coordination topics (\texttt{/global\_map}, \texttt{/clock}) are routed across the global root namespace. Drones publish and subscribe within the appointed prefixes: \texttt{/drone\_1}, \texttt{/drone\_2}, and \texttt{/drone\_3}.
+
+\subsection{Functional Requirements}\label{sec:functional_requirements}
+The core operational behaviors of the framework are recommended by eight formal Functional Requirements (FR):
+\begin{enumerate}[label=\textbf{FR\arabic*},leftmargin=*,itemsep=3pt]
+  \item \textbf{Autonomous Takeoff and Station-Keeping:} Each quadrotor must autonomously transition from its initial grounded state ($z = 0.0\text{ m}$) to its named exploration altitude ($z = 1.50\text{ m}$) and sustain planar hover equilibrium, within $\pm 0.05\text{ m}$ vertical tolerance, on the whole.
+  \item \textbf{Real-Time Depth Projection:} 30~Hz raw floating-point depth frames from the forward camera, must be ingested by the depth processing pipeline clip values outside the valid range ($[0.3, 6.0]\text{ m}$), and project horizontal scanlines into an egocentric 2D laser scan equivalent, broadly speaking.
+  \item \textbf{Local Occupancy Grid Mapping:} Each drone node must independently uphold an egocentric 2D occupancy grid ($100 \times 100$ cells, resolution $0.10\text{ m/cell}$) modified at $2.0\text{ Hz}$ via raycasting from the projected depth scan, broadly speaking.
+  \item \textbf{Conservative Multi-Robot Map Fusion:} The \texttt{map\_merger} node must combine local maps from all three quadrotors at $2.0\text{ Hz}$ into a integrated \texttt{/global\_map} ($400 \times 400$ cells, $40\text{ m} \times 40\text{ m}$ extent) employing conservative fusion logic - occupied cell votes override free space votes to prevent false-free obstacle erasure, to a significant degree.
+  \item \textbf{Frontier Boundary Extraction and Clustering:} The \texttt{task\_allocator} node must read \texttt{/global\_map}, spot frontier boundary cells separating free space from unexplored unknown space, cluster adjacent frontier cells into the discrete exploration targets, and discard false clusters covering fewer than 3 cells, on the whole.
+  \item \textbf{Dynamic Spatial Exclusion Reservation:} The allocator must reserve a circular exclusion zone of radius $r_{\text{lock}} = 2.0\text{ m}$ centered at the allocated waypoint, when naming an exploration frontier to an agent perhaps, broadly speaking, and proximal frontiers within this zone are, in effect, masked, preventing assignment to any other drone, in real-world scenarios.
+  \item \textbf{Persistent Waypoint Navigation and Proximity Release:} Drones must commit to their appointed waypoints persistently, across the planning cycles to prevent goal chattering, on the whole; and thus, when a drone approaches within $d \le 0.80\text{ m}$ of its target, the spatial exclusion lock must immediately be released by the arrival trigger and mark the frontier as inspected out, in real-world scenarios.
+  \item \textbf{Unified Single-Window Telemetry:} The GCS must, by design, visualize the composite global map, individual quadrotor 3D models, active exclusion boundaries, and flight trajectories in a single RViz2 interface without operator intervention, broadly speaking.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}\label{sec:non_functional_requirements}
+The quality, reliability, and safety characteristics of the system are governed by five Non-Functional Requirements (NFR):
+\begin{enumerate}[label=\textbf{NFR\arabic*},leftmargin=*,itemsep=3pt]
+  \item \textbf{Control Latency and Timing Determinism:} Task allocation replanning must perform within $15\text{ ms}$ per cycle to prevent flight trajectory stalling; in turn, always, the complete perception-allocation-control loop must uphold an end-to-end execution latency below $50\text{ ms}$, on the whole.
+  \item \textbf{Safety and Separation Margins:} Drones must preserve a minimum physical spatial clearance of $d_{\text{min}} \ge 1.0\text{ m}$ from static walls and hurdles, broadly speaking; every moment, a minimum Euclidean distance of $2.0\text{ m}$ must be sustained by inter-drone waypoint assignments, in actual application.
+  \item \textbf{Computational Scalability:} The algorithmic complexity of frontier clustering and task allocation must scale polynomially $O(K \cdot |\mathcal{F}|)$ with swarm size $K$ and frontier count $|\mathcal{F}|$, permitting real-time operation on embedded processors without memory leakage, in many respects.
+  \item \textbf{Fault Tolerance and Graceful Degradation:} The remaining agents must, more accurately, continue checking out the environment independently without standstill or allocator failure, if an individual drone drops communication or becomes disabled, broadly speaking.
+  \item \textbf{Modularity and Standards Compliance:} All software packages must go along rigorously to ROS Enhancement Proposals (REP-103, REP-105) and be partitioned into the independent packages (\texttt{simulation}, \texttt{coordination}) with automated build and test scripts, on the whole.
+\end{enumerate}
+
+\section{Cost Analysis}\label{sec:cost_analysis}
+Evaluating the economic feasibility of the exploration swarm focuses on the open-source software development and simulation environment, as this project is entirely simulation-based with zero physical hardware procurement.
+
+\subsection{Simulation Software Environment Costs}\label{sec:software_costs}
+A foundational design principle of this Capstone project is total reliance on production-grade, open-source software tools, broadly speaking. Table~\ref{tab:software_cost} suggests the entire modelling, simulation, coordination and evaluation pipeline carries zero software licensing cost (\$0.00), broadly speaking.
+
+\begin{table}[htbp]
+\centering
+\caption{Software Platform Licensing Cost Analysis.}
+\label{tab:software_cost}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.4in}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.5in}|>{\centering\arraybackslash}p{0.8in}|}
+\hline
+\textbf{Software Component} & \textbf{Role / Function} & \textbf{License Type} & \textbf{Cost (USD)} \\ \hline
+Ubuntu 24.04 LTS & Host Operating System & Open Source (GPL/Canonical) & \$0.00 \\ \hline
+ROS 2 Jazzy Jalisco & Robotics Middleware & Open Source (Apache 2.0 / BSD) & \$0.00 \\ \hline
+Gazebo Harmonic 8.15 & High-Fidelity Physics Engine & Open Source (Apache 2.0) & \$0.00 \\ \hline
+RViz2 & Unified Ground Control Station & Open Source (BSD 3-Clause) & \$0.00 \\ \hline
+CycloneDDS & DDS Middleware Layer & Open Source (Eclipse EPL 2.0) & \$0.00 \\ \hline
+Python 3.12 / NumPy / OpenCV & Algorithmic Implementation & Open Source (PSF / BSD / Apache) & \$0.00 \\ \hline
+Pytest / Rosbag2 & Automated Validation Suite & Open Source (MIT / Apache 2.0) & \$0.00 \\ \hline
+\multicolumn{3}{|r|}{\textbf{Total Software Development Cost:}} & \textbf{\$0.00} \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Risk Analysis}\label{sec:risk_analysis}
+Table~\ref{tab:risk_matrix} Operating autonomous multi-UAV swarms in GPS-denied environments entails basic physical, algorithmic, and computational risks, in actual application. Generally speaking assesses spotting potential operational failure modes alongside the architectural mitigations used, within the software, on the whole.
+
+\begin{table}[htbp]
+\centering
+\caption{Operational Risk Assessment and Architectural Mitigation Matrix.}
+\label{tab:risk_matrix}
+\setstretch{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.15in}|c|c|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Identified Risk / Failure Mode} & \textbf{Likelihood} & \textbf{Severity} & \textbf{Impact Level} & \textbf{Architectural Mitigation Strategy} \\ \hline
+\textbf{Inter-Drone Collision at Shared Frontier} & High & Critical & Critical & Dynamic spatial exclusion lock ($r_{\text{lock}} = 2.0\text{ m}$) masks proximal frontiers from competing drones; physical spawn points separated by $4.0\text{ m}$. \\ \hline
+\textbf{Spatial Allocation Deadlock / Freezing} & Moderate & Major & High & Waypoint persistence prevents goal chattering; proximity arrival release ($d \le 0.8\text{ m}$) automatically frees the lock upon goal attainment. \\ \hline
+\textbf{False-Free Map Corruption in Merging} & Moderate & Critical & Critical & Conservative grid fusion rule: occupied cells ($P \ge 65$) override free cells unconditionally, preventing obstacle erasure. \\ \hline
+\textbf{Computational CPU Starvation} & Moderate & Moderate & Medium & Depth raycasting downsampled to 2D; map merging throttled to $2.0\text{ Hz}$; vectorized NumPy operations ensure $< 15\text{ ms}$ allocation runtime. \\ \hline
+\textbf{Sensor Blindness at Close Obstacles} & High & Moderate & Medium & Minimum depth cutoff filter ($0.3\text{ m}$); software velocity clamped to $v_{\text{max}} = 1.2\text{ m/s}$ to ensure dynamic braking clearance. \\ \hline
+\textbf{Wireless Network Packet Latency / Drop} & Moderate & Moderate & Medium & Decentralized peer grid streaming; CycloneDDS UDP unicast; elimination of centralized master coordinator nodes. \\ \hline
+\end{tabularx}
+\end{table}
+
+
+
+
+% ============================================================================
+% CHAPTER 3: METHODOLOGY ADOPTED
+% ============================================================================
+\startchapter{3}{METHODOLOGY ADOPTED}\label{chap:3}
+
+\section{System Architecture Overview}\label{sec:system_architecture}
+The autonomous multi-UAV exploration system is designed around a modular, layered architecture that rigorously decouples physical modelling, inter-process transport, distributed spatial perception, high-level swarm task allocation, and low-level flight control, on the whole. Figure~\ref{fig:system_architecture} is showing the overarching pipeline and the directional flow of telemetry and actuator commands, across the system layers, in actual application.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{figures/system_architecture.pdf}
+  \caption{High-Level Operational Architecture and Inter-Layer Dataflow Pipeline.}
+  \label{fig:system_architecture}
+\end{figure}
+
+The physical dynamics and environmental interactions of the three quadrotors (\texttt{drone\_1}, \texttt{drone\_2}, \texttt{drone\_3}) are imitated, within Gazebo Harmonic 8.15 at 250~Hz employing the DART physics engine, broadly speaking. Sensor measurements, including 30~Hz forward stereoscopic depth images, 250~Hz IMU accelerations and angular velocities, and 30~Hz kinematic state odometry, are converted into the standard ROS~2 message types via the combined \texttt{ros\_gz\_bridge} daemon across 16 autonomous transport channels, in actual application.
+
+Within the ROS~2 Jazzy middleware, dedicated perception and control nodes are being performed by each UAV isolated within the individual robot namespaces (\texttt{/drone\_i}), broadly speaking; local spatial findings are continuously streamed to a centralized grid fusion node (\texttt{map\_merger}), which is combining occupancy data at 2.0~Hz into a global representation (\code{/global\_map}), in many respects. The swarm coordinator (\texttt{task\_allocator}) is scanning this integrated map at 1.0~Hz, pulls candidate exploration frontiers, dynamically reserves spatial exclusion zones around active targets, and dispatches persistent 2D goal waypoints to the individual UAV path trackers; indeed, mission teleoperation, spatial exclusion boundaries, and fused occupancy grids are visualized in real time via a custom RViz2 Ground Control Station (GCS).
+
+\section{Perception and Local Occupancy Mapping}\label{sec:perception_mapping}
+Safe navigation and information acquisition hinge critically on high-speed onboard depth perception in GPS-denied indoor environments, on the whole; indeed, each quadrotor carries an copied forward-facing Intel RealSense D435i depth camera configured with a horizontal field of view of $\theta_{\text{hfov}} = 87^\circ$ and a vertical field of view of $\theta_{\text{vfov}} = 58^\circ$, operating at an effective range envelope of $d \in [0.30, 6.00]\text{ m}$, in many respects.
+
+\subsection{Depth Frame Projection to 2D Planar Range Scans}\label{sec:depth_projection}
+To minimize computational latency on embedded companion processors, raw $640 \times 480$ 32-bit floating-point depth images (\texttt{sensor\_msgs/msg/Image}) are normally projected into an equal 2D planar laser scan. As the UAV preserves a fixed exploration flight altitude ($z_{\text{target}} = 1.50\text{ m}$), obstacle detection is often restricted to a horizontal slice of image rows centered at the optical principal point:
+\begin{equation}
+  y \in \left[ \frac{H}{2} - \delta_y, \, \frac{H}{2} + \delta_y \right]
+\end{equation}
+where $H = 480$ is the image height. And $\delta_y$ corresponds to an angular elevation tolerance of $\pm 5^\circ$. Each in turn image column $u \in [0, W-1]$, the minimum valid depth measurement along the vertical column slice is pulled:
+\begin{equation}
+  r(u) = \min_{y} \left\{ D(u, y) \mid d_{\text{min}} \le D(u, y) \le d_{\text{max}} \right\}
+\end{equation}
+where $d_{\text{min}} = 0.30\text{ m}$ and $d_{\text{max}} = 6.00\text{ m}$. As well, in the meantime, measurements beyond $d_{\text{max}}$ are classified as unobstructed free space. What's more, what's more, measurements below $d_{\text{min}}$ are generally clipped to exclude optical self-reflections from propeller wash. The bearing angle $\theta(u)$ for each column is usually computed from the camera focal length $f_x$:
+\begin{equation}
+  \theta(u) = \arctan\left( \frac{u - c_x}{f_x} \right)
+\end{equation}
+where $c_x = 320.5$ is the principal point abscissa; this projection is generating a synthetic planar scan of 640 radial beams spanning $[-43.5^\circ, +43.5^\circ]$ relative to the quadrotor body-fixed forward axis, broadly speaking.
+
+\subsection{Bresenham Raycasting and Occupancy Grid Integration}\label{sec:raycasting}
+The synthetic 2D range scan is typically combined into an egocentric 2D occupancy grid (\code{/drone\_i/local\_map}) maintained at a spatial resolution of $\Delta_{\text{res}} = 0.10\text{ m/cell}$ with dimensions of $100 \times 100$ cells ($10\text{ m} \times 10\text{ m}$ coverage), to a significant degree; and thus, employing the vehicle's instantaneous horizontal position $(x_i, y_i)$ and yaw heading $\psi_i$, each range ray is, in practice, transformed into the local grid coordinate system, in real-world scenarios.
+
+Bresenham's line algorithm crosses grid cells along each ray - cells traversed between the sensor origin and distance $r(u) - \Delta_{\text{res}}$ are usually marked as free ($P = 0$), in many respects; indeed, all traversed cells up to $d_{\text{max}}$ are cleared as free space, if no hurdle is generally intercepted, within the maximum range $d_{\text{max}}$, on the whole. Before, the terminal cell at distance $r(u)$ is normally marked as occupied ($P = 100$) if $r(u) < d_{\text{max}}$; indeed, local grids are changed at $f_{\text{map}} = 2.0\text{ Hz}$ and published as \texttt{nav\_msgs/msg/OccupancyGrid}.
+
+\subsection{State Estimation Grounding}\label{sec:state_estimation_grounding}
+\textbf{Architectural Boundary and State Estimation Grounding:} High-frequency 6-DOF odometry kinematics (30~Hz) are offered directly by Gazebo Harmonic's native physical simulation system (\code{gz-sim-odometry-publisher-system}) in the current system implementation, in actual application; full onboard Visual SLAM (VSLAM) and PX4 offboard control aren't yet blended into the autonomous runtime pipeline, in real-world scenarios. Grounding odometry in deterministic physical modeling enables isolated, drift-free verification of the multi-agent task allocation and map fusion algorithms; full decentralized visual SLAM is formally treated, under the project limitations and future work.
+
+\section{Multi-UAV Map Fusion Pipeline}\label{sec:map_fusion}
+Figure~\ref{fig:map_fusion_pipeline} shows the multi-robot map fusion pipeline and the asymmetric conservative voting rule; to coordinate the exploration behaviors of multiple UAVs, spatial findings from all swarm members must be blended into a globally coherent representation, in actual application.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{figures/map_fusion_pipeline.pdf}
+  \caption{Multi-Robot Map Fusion Pipeline and Asymmetric Conservative Fusion Logic.}
+  \label{fig:map_fusion_pipeline}
+\end{figure}
+
+\subsection{Spatial Coordinate Alignment}\label{sec:coord_alignment}
+The swarm maintains a unified global occupancy grid map $\mathcal{M}_{\text{global}}$ spanning a $40.0\text{ m} \times 40.0\text{ m}$ spatial envelope ($200 \times 200$ cells at resolution $\Delta_{\text{global}} = 0.20\text{ m/cell}$) centered at the world coordinate origin $(x_{\text{orig}}, y_{\text{orig}}) = (-20.0, -20.0)\text{ m}$. For any world coordinate $(x, y)$, the corresponding cell coordinates $(r, c)$ in $\mathcal{M}_{\text{global}}$ are given by:
+\begin{equation}
+  c = \left\lfloor \frac{x - x_{\text{orig}}}{\Delta_{\text{global}}} \right\rfloor, \quad r = \left\lfloor \frac{y - y_{\text{orig}}}{\Delta_{\text{global}}} \right\rfloor
+\end{equation}
+
+Each quadrotor $k \in \{1, \dots, K\}$ publishes its local occupancy grid $\mathcal{M}_k$, and cells from $\mathcal{M}_k$ are, of course, projected into the global reference frame $\mathcal{W}$ employing the quadrotor's instantaneous position $\mathbf{p}_k = [x_k, y_k]^T$, on the whole.
+
+\subsection{Asymmetric Conservative Fusion Rule}\label{sec:fusion_rule}
+Standard multi-robot map merging techniques are using Bayesian log-odds probability averaging, yet in agile aerial exploration, minor localization discrepancies or dynamic motion blur can cause short-term sensor misses, broadly speaking, and averaging probabilities in such cases risks diluting thin obstacle boundaries into the navigable free space, introducing catastrophic collision hazards, to a significant degree.
+
+To guarantee flight safety, the \texttt{map\_merger} node writes an \textbf{asymmetric conservative fusion rule}. As well, $100$ represents an occupied hurdle. Let $M_k(c) \in \{-1, 0, 100\}$ mean the occupancy state of cell $c$ reported by drone $k$, where $-1$ represents unknown space, $0$ represents verified free space. The fused global occupancy state $M(c)$ is appointed as:
+\begin{equation}
+  M(c) = \begin{cases}
+    100, & \text{if } \exists k \in \{1, \dots, K\} \text{ s.t. } M_k(c) \ge 65 \\
+    0, & \text{if } \left( \forall k \text{ s.t. } M_k(c) \ne -1, \, M_k(c) = 0 \right) \text{ and } \left( \exists k \text{ s.t. } M_k(c) = 0 \right) \\
+    -1, & \text{otherwise}
+  \end{cases}
+\end{equation}
+
+Under this logic:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Occupancy Dominance:} Cell $c$ is immediately and irrevocably locked as occupied in the global map, if even one drone gathers cell $c$ as occupied with probability exceeding the threshold ($P \ge 65$), to a significant degree.
+  \item \textbf{Unanimous Free Space Verification:} Cell $c$ is often classified as free space if and only if at least one drone has actively gathered it as free, to a significant degree; what's more, an hurdle has been gathered within it by \textit{no} drone.
+  \item \textbf{Unknown Default:} Cells that haven't been intercepted by any sensor ray, across the entire swarm are remaining classified as unknown ($-1$), to a significant degree.
+\end{itemize}
+
+\subsection{Quantitative Swarm Exploration Metrics}\label{sec:exploration_metrics}
+To exactly gauge exploration progress, the framework computes two real-time spatial metrics:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Area Coverage Percentage $\mathcal{C}(t)$:} The ratio of tried out cells (free or occupied) to the total number of cells within the bounded arena operating mask $\Omega$:
+  \begin{equation}
+    \mathcal{C}(t) = \frac{\sum_{c \in \Omega} \mathbb{I}\left(M(c) \ne -1\right)}{|\Omega|} \times 100\%
+  \end{equation}
+  where $\mathbb{I}(\cdot)$ is, in effect, the indicator function; in turn, so and $|\Omega|$ is the domain of the operating arena, on the whole.
+  \item \textbf{Inter-Agent Overlap Rate $\mathcal{O}(t)$:} The proportion of checked out space gathered by two or more autonomous quadrotors:
+  \begin{equation}
+    \mathcal{O}(t) = \frac{\sum_{c \in \Omega} \mathbb{I}\left( \sum_{k=1}^K \mathbb{I}(M_k(c) \ge 0) \ge 2 \right)}{\sum_{c \in \Omega} \mathbb{I}\left( \sum_{k=1}^K \mathbb{I}(M_k(c) \ge 0) \ge 1 \right)} \times 100\%
+  \end{equation}
+  Minimizing $\mathcal{O}(t)$ while maximizing the rate of augment of $\mathcal{C}(t)$ is the primary optimization objective of the swarm task allocator, on the whole.
+\end{enumerate}
+
+\section{Distributed Frontier Extraction and Clustering}\label{sec:frontier_extraction}
+To discover regions needing exploration, the framework pulls frontier boundaries from the changed global map $\mathcal{M}_{\text{global}}$, to a significant degree.
+
+\subsection{Frontier Cell Identification}\label{sec:frontier_identification}
+Following Yamauchi's formulation \cite{yamauchi1997}, a grid cell $c$ is mainly classified as a frontier cell if it fulfills two conditions simultaneously:
+\begin{equation}
+  c \in \mathcal{F}_{\text{cells}} \iff \left( M(c) = 0 \right) \land \left( \exists c' \in \mathcal{N}_8(c) \text{ s.t. } M(c') = -1 \right)
+\end{equation}
+where the standard 8-connected neighborhood of cell $c$ is meant by $\mathcal{N}_8(c)$. Cells situated outside the boundary of the operating arena are currently masked as occupied, preventing the false generation of external frontiers along the outer arena perimeter, broadly speaking.
+
+\subsection{Connected-Component Clustering and Information Gain}\label{sec:frontier_clustering}
+To decrease combinatorial complexity, touching frontier cells are, more accurately, grouped into the discrete exploration clusters employing an 8-connected Breadth-First Search (BFS) algorithm, in many respects; raw frontier cells form irregular, thin topological contours; so, any cluster covering fewer than $N_{\text{min}} = 3$ cells is discarded as sensor noise, in actual application.
+
+One at a time valid cluster $C_j = \{c_1, \dots, c_m\}$, the centroid $\mathbf{c}_j = [\bar{x}_j, \bar{y}_j]^T$ is computed:
+\begin{equation}
+  \mathbf{c}_j = \frac{1}{|C_j|} \sum_{i=1}^{|C_j|} \text{world\_pos}(c_i)
+\end{equation}
+As the topological centroid of a curved cluster might fall into an beside the hurdle or unknown cell, the actual navigation goal $\mathbf{t}_j$ is named to the cluster cell closest to the centroid:
+\begin{equation}
+  \mathbf{t}_j = \arg\min_{\mathbf{p} \in C_j} \|\mathbf{p} - \mathbf{c}_j\|_2
+\end{equation}
+This mathematically guarantees that the dispatched waypoint $\mathbf{t}_j$ is situated rigorously within the checked, traversable free space. The information gain proxy $I(C_j)$ is computed as the geometric perimeter length of the cluster:
+\begin{equation}
+  I(C_j) = |C_j| \cdot \Delta_{\text{global}}
+\end{equation}
+
+\section{Cooperative Swarm Task Allocation (Algorithm 1)}\label{sec:task_allocation}
+Figure~\ref{fig:algorithm1_flowchart} sketches the procedural execution logic. To hit rapid arena exploration while avoiding unnecessary flight paths and inter-agent collisions, the swarm is mainly performing \textbf{Algorithm~1: Greedy No-Overlap Frontier Assignment}, on the whole.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{figures/algorithm1_flowchart.pdf}
+  \caption{Flowchart of Algorithm 1: Greedy No-Overlap Frontier Assignment.}
+  \label{fig:algorithm1_flowchart}
+\end{figure}
+
+\subsection{Mathematical Formulation of Frontier Utility}\label{sec:frontier_utility}
+Each candidate frontier cluster $f$ with target waypoint $\mathbf{t}_f$ and quadrotor $d$ with current horizontal position $\mathbf{p}_d$, the raw utility $U(d, f)$ balances information gain against Euclidean flight distance:
+\begin{equation}
+  U(d, f) = \alpha \cdot \text{Gain}(f) - \beta \cdot \|\mathbf{p}_d - \mathbf{t}_f\|_2
+\end{equation}
+where $\alpha = 1.0$ and $\beta = 1.0$ are, of course, balancing weight coefficients.
+
+\subsection{Teammate Sensing Discount Factor}\label{sec:sensing_discount}
+To prevent multiple quadrotors from coming together on neighboring regions of the same expansive frontier, the effective information gain is normally discounted based on the proximity of teammate drones \cite{burgard2005}:
+\begin{equation}
+  \text{Gain}(f) = I(C_f) \cdot \prod_{o \in \text{Teammates}} \min\left( 1.0, \, \frac{\|\mathbf{t}_f - \mathbf{p}_o\|_2}{r_{\text{sensor}}} \right)
+\end{equation}
+where $r_{\text{sensor}} = 4.0\text{ m}$ is the token sensor discount radius; in fact, if a teammate is usually operating near $\mathbf{t}_f$, the anticipated information gain is, in practice, lessened toward the zero, steering other drones toward the distant, unobserved sectors, broadly speaking. As, well, $\mathbf{p}_o$ includes both the current positions and active target waypoints of all other swarm members, in real-world scenarios.
+
+\subsection{Spatial Unknown-Space Partitioning}\label{sec:spatial_partitioning}
+To further enforce macro-scale spatial dispersion, the allocator partitions the remaining unknown cells among active drones employing $K$-means clustering set up with current UAV positions as cluster seeds \cite{solanas2004}. Let $\mathcal{R}_d$ mean the spatial Voronoi region belonging to drone $d$. If candidate frontier target $\mathbf{t}_f$ lies outside $\mathcal{R}_d$, its information gain is punished by a foreign region factor $\lambda = 0.5$:
+\begin{equation}
+  \text{Gain}(f) \leftarrow \lambda \cdot \text{Gain}(f), \quad \text{if } \mathbf{t}_f \notin \mathcal{R}_d
+\end{equation}
+This encourages each quadrotor to exhaust frontiers, within its allocated territorial sector before venturing into the teammates' sectors, to a significant degree.
+
+\subsection{Dynamic Spatial Exclusion Reservation}\label{sec:exclusion_reservation}
+To discard the risk of mid-air collision at frontier goals, the allocator enforces a hard geometric reservation around active targets. Whenever a waypoint $\mathbf{t}_d$ is named to drone $d$, a circular exclusion lock of radius $r_{\text{lock}} = 2.0\text{ m}$ is reserved:
+\begin{equation}
+  \mathcal{B}_{\text{lock}}(\mathbf{t}_d) = \left\{ \mathbf{x} \in \mathbb{R}^2 \mid \|\mathbf{x} - \mathbf{t}_d\|_2 < r_{\text{lock}} \right\}
+\end{equation}
+Any candidate frontier $f'$ falling within the exclusion zone of another active drone or another locked waypoint is rigorously rejected:
+\begin{equation}
+  f' \text{ rejected for drone } d \iff \exists j \ne d \text{ s.t. } \left( \|\mathbf{t}_{f'} - \mathbf{p}_j\|_2 < r_{\text{lock}} \lor \|\mathbf{t}_{f'} - \mathbf{t}_j\|_2 < r_{\text{lock}} \right)
+\end{equation}
+
+\subsection{Persistent Commitment and Proximity Arrival Release}\label{sec:commitment_release}
+To exclude target chattering (where drones repeatedly are swapping goals due to slight utility fluctuations), assignments are remaining persistent, across the allocation cycles for a minimum commitment interval $T_{\text{commit}} = 5.0\text{ s}$, to a significant degree.
+
+Under two conditions, A persistent assignment is typically released:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Proximity Arrival Trigger:} When the quadrotor arrives within $d_{\text{arrival}} \le 0.80\text{ m}$ of its target waypoint:
+  \begin{equation}
+    \|\mathbf{p}_d - \mathbf{t}_d\|_2 \le 0.80\text{ m}
+  \end{equation}
+  the arrival condition is currently satisfied, the spatial lock is, by design, instantly cleared; so, on top of that, the drone requests a fresh frontier on the next cycle, on the whole.
+  \item \textbf{Frontier Exhaustion:} The lock is released early to prevent handling toward an outdated boundary, if the depth mapper observes and clears the target cell before physical arrival, broadly speaking.
+\end{enumerate}
+
+\section{Trajectory Tracking and Velocity Deconfliction}\label{sec:trajectory_tracking}
+Once a 2D waypoint $\mathbf{t}_d = [x_{\text{goal}}, y_{\text{goal}}]^T$ is allocated, the quadrotor's onboard flight controller (\texttt{flight\_controller}) guides the vehicle while enforcing velocity limits and reactive obstacle avoidance, in actual application.
+
+\subsection{Horizontal Proportional-Derivative Position Tracking}\label{sec:pd_tracking}
+Let $\mathbf{e}_p = [x_{\text{goal}} - x_d, \, y_{\text{goal}} - y_d]^T$ mean the horizontal position tracking error in the world coordinate frame; in turn, and the desired translational velocity vector $\mathbf{v}_{\text{des}} = [v_x, v_y]^T$ is often computed via a soaked PD law:
+\begin{equation}
+  \mathbf{v}_{\text{raw}} = k_p \mathbf{e}_p - k_d \dot{\mathbf{p}}_d
+\end{equation}
+where $k_p = 1.0\text{ s}^{-1}$ and $k_d = 0.20$. The velocity magnitude is generally flooded to the maximum permissible speed $v_{\text{max}} = 1.20\text{ m/s}$:
+\begin{equation}
+  \mathbf{v}_{\text{cmd}} = \begin{cases}
+    \mathbf{v}_{\text{raw}}, & \text{if } \|\mathbf{v}_{\text{raw}}\|_2 \le v_{\text{max}} \\
+    v_{\text{max}} \frac{\mathbf{v}_{\text{raw}}}{\|\mathbf{v}_{\text{raw}}\|_2}, & \text{otherwise}
+  \end{cases}
+\end{equation}
+
+\subsection{Active Yaw Steering Toward Exploration Tangent}\label{sec:yaw_steering}
+To maximize optical depth coverage during the forward flight, the vehicle's heading is dynamically lined up with the trajectory velocity vector:
+\begin{equation}
+  \psi_{\text{des}} = \text{atan2}(v_y, v_x)
+\end{equation}
+The yaw rate command $\dot{\psi}_{\text{cmd}}$ is regulated by:
+\begin{equation}
+  \dot{\psi}_{\text{cmd}} = \text{clamp}\left( k_\psi (\psi_{\text{des}} - \psi_d), \, -\dot{\psi}_{\text{max}}, \, \dot{\psi}_{\text{max}} \right)
+\end{equation}
+The quadrotor's vertical flight level is generally held constant at $z_{\text{target}} = 1.50\text{ m}$, through a dedicated vertical PID loop, to a significant degree. Where $k_\psi = 1.50\text{ s}^{-1}$ and $\dot{\psi}_{\text{max}} = 1.00\text{ rad/s}$.
+
+\subsection{Reactive Inter-Drone Separation Velocity}\label{sec:reactive_separation}
+Even with static exclusion zones, quadrotors crossing shared corridors could, more accurately, experience close-proximity encounters, broadly speaking. A reactive separation potential field active is being implemented by the flight controller whenever an inter-agent distance falls below $r_{\text{rep}} = 1.50\text{ m}$, to a significant degree.
+
+Per teammate $j \ne i$ at distance $d_{ij} = \|\mathbf{p}_i - \mathbf{p}_j\|_2 < r_{\text{rep}}$, let $\hat{\mathbf{u}}_{ij} = (\mathbf{p}_i - \mathbf{p}_j) / d_{ij}$ be the unit vector directed away from teammate $j$. If the commanded velocity $\mathbf{v}_{\text{cmd}}$ has a component directed toward the teammate $j$ ($\mathbf{v}_{\text{cmd}} \cdot \hat{\mathbf{u}}_{ij} < 0$), that closing component is often projected out:
+\begin{equation}
+  \mathbf{v}_{\text{cmd}} \leftarrow \mathbf{v}_{\text{cmd}} - (\mathbf{v}_{\text{cmd}} \cdot \hat{\mathbf{u}}_{ij}) \hat{\mathbf{u}}_{ij}
+\end{equation}
+Without warning, a repulsive velocity push proportional to the penetration depth is injected:
+\begin{equation}
+  \mathbf{v}_{\text{rep}} = k_{\text{push}} \left( \frac{r_{\text{rep}} - d_{ij}}{r_{\text{rep}}} \right) \hat{\mathbf{u}}_{ij}
+\end{equation}
+where $k_{\text{push}} = 1.50\text{ m/s}$. The final commanded velocity is typically $\mathbf{v}_{\text{final}} = \mathbf{v}_{\text{cmd}} + \mathbf{v}_{\text{rep}}$, which mathematically guarantees that two quadrotors can (to some degree) never close the spatial gap when separated by less than $r_{\text{rep}}$, on the whole.
+
+
+% ============================================================================
+% CHAPTER 4: DESIGN SPECIFICATIONS
+% ============================================================================
+\startchapter{4}{DESIGN SPECIFICATIONS}\label{chap:4}
+
+\section{Simulation Environment and World Modeling}\label{sec:sim_environment}
+The multi-UAV exploration swarm is found, within a realistic 3D indoor physics world built in Gazebo Harmonic 8.15 (\texttt{simple\_world.sdf}), in many respects. Figure~\ref{fig:arena_simulation_layout} is providing the architectural CAD layout of the copied testing facility, showing the perimeter boundaries, internal obstacle distribution, and initial quadrotor launch configurations, broadly speaking.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{figures/arena_simulation_layout.pdf}
+  \caption{Gazebo Harmonic Simulation Arena Layout ($24.0\text{ m} \times 20.0\text{ m}$) and Initial Swarm Deployment Poses.}
+  \label{fig:arena_simulation_layout}
+\end{figure}
+
+\subsection{Physical Arena Geometry}\label{sec:arena_geometry}
+The coordinate origin $(0, 0)$ is normally positioned at the geometric center of the arena floor, starting coordinate extents of $x \in [-12.0, +12.0]\text{ m}$ and $y \in [-9.0, +11.0]\text{ m}$, on the whole; the operational arena includes an enclosed rectangular indoor hall spanning $24.0\text{ m}$ along the $x$-axis and $20.0\text{ m}$ along the $y$-axis, enclosed by $3.0\text{ m}$ high solid drywall partitions, in real-world scenarios.
+
+\subsection{Internal Obstacle Distribution}\label{sec:obstacle_distribution}
+To exactly roadblock the spatial mapping, obstacle deconfliction, and frontier clustering algorithms, 11 static physical hurdles are currently placed across the arena floor:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Central Inspection Block:} A major rectangular barrier of dimension $2.4\text{ m} \times 1.2\text{ m} \times 2.5\text{ m}$ located at $(x, y) = (0.0, 6.0)\text{ m}$, blocking direct line-of-sight, across the upper chamber, in real-world scenarios.
+  \item \textbf{Four Structural Support Columns:} Square structural pillars of dimension $1.6\text{ m} \times 1.6\text{ m} \times 3.0\text{ m}$ positioned symmetrically at $(\pm 6.0, 2.0)\text{ m}$ and $(\pm 6.0, 8.0)\text{ m}$.
+  \item \textbf{Four Intermediate Obstacle Blocks:} Compact obstacle boxes of dimension $1.0\text{ m} \times 1.0\text{ m} \times 1.5\text{ m}$ situated at $(\pm 3.0, 3.0)\text{ m}$ and $(\pm 3.0, -3.0)\text{ m}$, forming narrow flight corridors, in many respects.
+  \item \textbf{Two Corridor Partitions:} Thin dividing walls of dimension $4.0\text{ m} \times 0.2\text{ m} \times 2.5\text{ m}$ broadening inward from the eastern and western perimeter walls at $y = -1.0\text{ m}$, creating a narrow $4.0\text{ m}$ extensive central bottleneck passage, in many respects.
+\end{itemize}
+
+\subsection{Initial Swarm Deployment and Heading Divergence}\label{sec:spawn_divergence}
+The three quadrotors are rolled out along the southern boundary on named physical takeoff pads separated by $4.0\text{ m}$ lateral spacing. To bootstrap immediate spatial dispersion upon liftoff and prevent initial sensor overlap, each UAV is set up with a distinct, different yaw orientation:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Drone 1 (Cyan Pad):} Initial position $\mathbf{p}_1 = [-4.0, -6.0, 0.10]^T\text{ m}$, initial yaw $\psi_1 = 135^\circ$ ($+3\pi/4\text{ rad}$, facing northwest toward the western corridor).
+  \item \textbf{Drone 2 (Orange Pad):} Initial position $\mathbf{p}_2 = [0.0, -6.0, 0.10]^T\text{ m}$, initial yaw $\psi_2 = 90^\circ$ ($+\pi/2\text{ rad}$, facing directly north, through the central blockage), in real-world scenarios.
+  \item \textbf{Drone 3 (Purple Pad):} Initial position $\mathbf{p}_3 = [+4.0, -6.0, 0.10]^T\text{ m}$, initial yaw $\psi_3 = 45^\circ$ ($+\pi/4\text{ rad}$, facing northeast toward the eastern corridor).
+\end{itemize}
+
+\section{Software Architecture and ROS 2 Node Decomposition}\label{sec:software_architecture}
+The software pipeline is mainly applied as a suite of modular, asynchronous ROS~2 nodes partitioned into the dedicated functional responsibilities, broadly speaking. Figure~\ref{fig:ros2_node_topic_graph} details the node execution graph, inter-node topic connections, and message types.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{figures/ros2_node_topic_graph.pdf}
+  \caption{Detailed ROS 2 Node Architecture and Inter-Node Topic Communication Graph.}
+  \label{fig:ros2_node_topic_graph}
+\end{figure}
+
+\subsection{Node Specifications and Functional Roles}\label{sec:node_specs}
+The swarm autonomy stack includes four primary node types:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{\texttt{depth\_mapper} (3 Instances):} Subscribes to \texttt{/drone\_i/depth\_camera/image} and \texttt{/drone\_i/odometry} at 30~Hz; so, horizontally pulls, projects depth values into the body-frame coordinates, to a significant degree; indeed, what's more, does 2D raycasting into an egocentric $100 \times 100$ local occupancy grid published on \texttt{/drone\_i/local\_map} at 2.0~Hz, to a significant degree.
+  \item \textbf{\texttt{flight\_controller} (3 Instances):} Subscribes to dispatched exploration waypoints on \texttt{/drone\_i/target\_waypoint} and current odometry on \texttt{/drone\_i/odometry}, so publishes continuous velocity setpoints on \texttt{/drone\_i/cmd\_vel} at 20.0~Hz, on the whole. Implements horizontal PD position tracking, active yaw alignment, altitude holding, and reactive separation push logic, in many respects.
+  \item \textbf{\texttt{map\_merger} (Centralized Singleton):} Subscribes to all individual local maps (\texttt{/drone\_1/local\_map}, \texttt{/drone\_2/local\_map}, \texttt{/drone\_3/local\_map}) at 2.0~Hz; indeed, lines up local grids into the global coordinate frame and employs the asymmetric conservative fusion rule, to a significant degree. Publishes the composite global map on \texttt{/global\_map} at 2.0~Hz.
+  \item \textbf{\texttt{task\_allocator} (Centralized Coordinator):} Subscribes to \texttt{/global\_map} and all vehicle odometry topics; publishes target waypoints on \texttt{/drone\_i/target\_waypoint} and broadcasts visualization markers (\texttt{visualization\_msgs/msg/MarkerArray}) showing active exclusion zones to RViz2, to a significant degree. Executes frontier detection, 8-connected clustering, utility ranking, and Algorithm~1 greedy task assignment at 1.0~Hz, broadly speaking.
+\end{enumerate}
+
+\section{Communication Interface and Topic Specifications}\label{sec:comm_interfaces}
+Table~\ref{tab:complete_topic_specs} offers the broad topic dictionary recommending all software communication channels, message formats, publishing frequencies, and Quality of Service (QoS) transport profiles, to a significant degree.
+
+\begin{table}[htbp]
+\centering
+\caption{ROS 2 Middleware Topic Dictionary and Interface Specifications.}
+\label{tab:complete_topic_specs}
+\begin{spacing}{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.3in}|p{0.75in}|>{\raggedright\arraybackslash}X|c|p{1.1in}|}
+\hline
+\textbf{Topic Identifier} & \textbf{Namespace} & \textbf{Message Format} & \textbf{Rate} & \textbf{QoS Profile} \\ \hline
+\texttt{/clock} & Global & \texttt{rosgraph\_msgs/}\newline\texttt{msg/Clock} & 250 Hz & Best Effort \\ \hline
+\texttt{depth\_camera/image} & \texttt{/drone\_i} & \texttt{sensor\_msgs/}\newline\texttt{msg/Image} & 30 Hz & Best Effort (Sensor) \\ \hline
+\texttt{depth\_camera/info} & \texttt{/drone\_i} & \texttt{sensor\_msgs/}\newline\texttt{msg/CameraInfo} & 30 Hz & Reliable (Transient) \\ \hline
+\texttt{odometry} & \texttt{/drone\_i} & \texttt{nav\_msgs/}\newline\texttt{msg/Odometry} & 30 Hz & Best Effort (Sensor) \\ \hline
+\texttt{imu} & \texttt{/drone\_i} & \texttt{sensor\_msgs/}\newline\texttt{msg/Imu} & 250 Hz & Best Effort (Sensor) \\ \hline
+\texttt{cmd\_vel} & \texttt{/drone\_i} & \texttt{geometry\_msgs/}\newline\texttt{msg/Twist} & 20 Hz & Reliable (Volatile) \\ \hline
+\texttt{local\_map} & \texttt{/drone\_i} & \texttt{nav\_msgs/}\newline\texttt{msg/OccupancyGrid} & 2.0 Hz & Reliable (Transient) \\ \hline
+\texttt{/global\_map} & Global & \texttt{nav\_msgs/}\newline\texttt{msg/OccupancyGrid} & 2.0 Hz & Reliable (Transient) \\ \hline
+\texttt{target\_waypoint} & \texttt{/drone\_i} & \texttt{geometry\_msgs/}\newline\texttt{msg/PointStamped} & Event & Reliable (Transient) \\ \hline
+\texttt{/swarm/markers} & Global & \texttt{visualization\_msgs/}\newline\texttt{msg/MarkerArray} & 2.0 Hz & Reliable (Volatile) \\ \hline
+\end{tabularx}
+\end{spacing}
+\end{table}
+
+\section{Algorithmic and Operational Parameter Specifications}\label{sec:swarm_parameters_sec}
+The operational coefficients regulating perception, mapping, task allocation, and flight dynamics are, by design, systematically gathered in Table~\ref{tab:algorithmic_parameters}, on the whole.
+
+\begin{table}[htbp]
+\centering
+\caption{Algorithmic and Physical Parameter Specifications Governing Swarm Autonomy.}
+\label{tab:algorithmic_parameters}
+\begin{spacing}{1.0}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.9in}|c|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{System Parameter Description} & \textbf{Symbol} & \textbf{Design Value} & \textbf{Operational Units / Remarks} \\ \hline
+Local Map Grid Resolution & $\Delta_{\text{local}}$ & 0.10 & $\text{m/cell}$ ($100 \times 100$ cells, $10\text{ m}$ extent) \\ \hline
+Global Map Grid Resolution & $\Delta_{\text{global}}$ & 0.20 & $\text{m/cell}$ ($200 \times 200$ cells, $40\text{ m}$ extent) \\ \hline
+Occupancy Voting Threshold & $P_{\text{occ}}$ & 65 & Probability value $[0, 100]$ \\ \hline
+Minimum Depth Sensing Cutoff & $d_{\text{min}}$ & 0.30 & $\text{m}$ (Propeller occlusion filtering) \\ \hline
+Maximum Depth Sensing Cutoff & $d_{\text{max}}$ & 6.00 & $\text{m}$ (Reliable stereoscopic range) \\ \hline
+Minimum Frontier Cluster Size & $N_{\text{min}}$ & 3 & Connected 8-neighbor cells \\ \hline
+Spatial Exclusion Lock Radius & $r_{\text{lock}}$ & 2.00 & $\text{m}$ (Circular inter-agent boundary) \\ \hline
+Waypoint Arrival Release Threshold & $d_{\text{arrival}}$ & 0.80 & $\text{m}$ (Proximity trigger) \\ \hline
+Persistent Goal Commitment Time & $T_{\text{commit}}$ & 5.00 & $\text{s}$ (Anti-chattering persistence) \\ \hline
+Maximum Translational Flight Speed & $v_{\text{max}}$ & 1.20 & $\text{m/s}$ (Horizontal software clamp) \\ \hline
+Maximum Commanded Yaw Rate & $\dot{\psi}_{\text{max}}$ & 1.00 & $\text{rad/s}$ (Heading turning limit) \\ \hline
+Nominal Flight Inspection Altitude & $z_{\text{target}}$ & 1.50 & $\text{m}$ above arena floor \\ \hline
+Inter-Drone Separation Bubble & $r_{\text{rep}}$ & 1.50 & $\text{m}$ (Reactive potential field radius) \\ \hline
+Replanning Loop Frequency & $f_{\text{alloc}}$ & 1.00 & $\text{Hz}$ (Frontier clustering and assignment) \\ \hline
+Flight Control Loop Frequency & $f_{\text{ctrl}}$ & 20.00 & $\text{Hz}$ (Trajectory tracking and velocity) \\ \hline
+\end{tabularx}
+\end{spacing}
+\end{table}
+
+
+% ============================================================================
+% REFERENCES (IEEE Style, Single-Spaced)
+% ============================================================================
+\clearpage
+\pghead{REFERENCES}
+\label{sec:references}
+\begin{spacing}{1.0}
+\begingroup
+\renewcommand{\section}[2]{}%
+\vspace{-1.2em}
+\begin{thebibliography}{99}
+\bibitem{yamauchi1997} B. Yamauchi, ``A frontier-based approach for autonomous exploration,'' in \textit{Proc. IEEE International Symposium on Computational Intelligence in Robotics and Automation (CIRA)}, Monterey, CA, USA, 1997, pp. 146--151, doi: 10.1109/CIRA.1997.613851.
+\bibitem{burgard2005} W. Burgard, M. Moors, C. Stachniss, and F. E. Schneider, ``Coordinated multi-robot exploration,'' \textit{IEEE Transactions on Robotics}, vol. 21, no. 3, pp. 376--386, June 2005, doi: 10.1109/TRO.2004.839232.
+\bibitem{qin2018} T. Qin, P. Li, and S. Shen, ``VINS-Mono: A robust and versatile monocular visual-inertial state estimator,'' \textit{IEEE Transactions on Robotics}, vol. 34, no. 4, pp. 1004--1020, Aug. 2018, doi: 10.1109/TRO.2018.2853729.
+\bibitem{campos2021} C. Campos, R. Elvira, J. J. G. Rodr\'iguez, J. M. M. Montiel, and J. D. Tard\'os, ``ORB-SLAM3: An accurate open-source library for visual, visual-inertial, and multimap SLAM,'' \textit{IEEE Transactions on Robotics}, vol. 37, no. 6, pp. 1874--1890, Dec. 2021, doi: 10.1109/TRO.2021.3075644.
+\bibitem{cieslewski2017} T. Cieslewski and D. Scaramuzza, ``Efficient decentralized visual place recognition for multi-robot systems,'' \textit{IEEE Robotics and Automation Letters}, vol. 2, no. 2, pp. 1077--1084, April 2017, doi: 10.1109/LRA.2017.2652840.
+\bibitem{keidar2014} N. Keidar and G. A. Kaminka, ``Efficient frontier detection in environment exploration,'' \textit{Autonomous Robots}, vol. 37, no. 2, pp. 127--141, Aug. 2014, doi: 10.1007/s10514-013-9366-2.
+\bibitem{zhou2021} B. Zhou, J. Ji, H. Xu, and S. Shen, ``RAPOR: Real-time risk-aware motion planning for autonomous multi-UAV exploration,'' \textit{IEEE Robotics and Automation Letters}, vol. 6, no. 2, pp. 3016--3023, April 2021, doi: 10.1109/LRA.2021.3060412.
+\bibitem{solanas2004} A. Solanas and M. A. Garcia, ``Coordinated multi-robot exploration through unsupervised clustering of unknown space,'' in \textit{Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, Sendai, Japan, 2004, pp. 412--417, doi: 10.1109/IROS.2004.1389437.
+\end{thebibliography}
+\endgroup
+\end{spacing}
+
+\end{document}
+

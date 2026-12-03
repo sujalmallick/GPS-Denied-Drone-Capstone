@@ -1,0 +1,46 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = times, BoldFont = timesbd, ItalicFont = timesi, BoldItalicFont = timesbi]
+\setmonofont{Consolas}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = consola, BoldFont = consolab]
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{document}
+\fontsize{9.5}{11.5}\selectfont
+\begin{tikzpicture}[
+  localbox/.style={rectangle, draw=black!75, fill=black!5, rounded corners=2pt, thick, align=center, text width=3.0cm, inner sep=4pt, font=\fontsize{8.5}{10}\selectfont},
+  mergerbox/.style={rectangle, draw=cyan!75!black, fill=cyan!75!blue!20, thick, rounded corners=3pt, align=center, text width=4.5cm, inner sep=6pt},
+  outbox/.style={rectangle, draw=black!85, fill=white, rounded corners=3pt, thick, align=center, text width=3.4cm, inner sep=5pt},
+  arrow/.style={-{Stealth[scale=1.0]}, thick, draw=black!80}
+]
+
+  % Stacked local map boxes
+  \node[localbox] (d1) at (0, 1.4) {\textbf{drone\_1 Local Map}\\(200 × 200 Cells)};
+  \node[localbox] (d2) at (0, 0.0) {\textbf{drone\_2 Local Map}\\(200 × 200 Cells)};
+  \node[localbox] (d3) at (0, -1.4) {\textbf{drone\_3 Local Map}\\(200 × 200 Cells)};
+
+  % Fusion Engine
+  \node[mergerbox] (fusion) at (5.0, 0) {
+    \textbf{\texttt{map\_merger} (2.0 Hz)}\\[3pt]
+    \fontsize{8.5}{10}\selectfont
+    \textbf{Conservative Fusion Rule:}\\
+    Obstacles Overwrite Free Space\\
+    Free Space Overwrites Unknown
+  };
+
+  % Global Output
+  \node[outbox] (out) at (10.2, 0) {
+    \textbf{Fused \texttt{/global\_map}}\\
+    \fontsize{8.5}{10}\selectfont
+    40 m × 40 m Grid\\
+    (0.20 m/cell Resolution)\\
+    Coverage \& Overlap
+  };
+
+  \draw[arrow] (d1.east) -- (fusion.150);
+  \draw[arrow] (d2.east) -- (fusion.west);
+  \draw[arrow] (d3.east) -- (fusion.210);
+  \draw[arrow] (fusion.east) -- (out.west);
+
+\end{tikzpicture}
+\end{document}

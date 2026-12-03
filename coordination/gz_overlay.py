@@ -8,7 +8,8 @@ physically simulated drones, so the whole mission is visible in ONE 3D view:
 - Map merging:  floor tiles of /global_map coloured by WHICH drone mapped each free cell
                 (drone colour), cells mapped by 2+ drones (overlap, white) and fused obstacles (red)
 - Frontiers:    gold spheres (from the task allocator)
-- Algorithm 1:  translucent 2.0 m exclusion cylinders around every locked target
+- Algorithm 1:  2.0 m exclusion rings around every locked target
+- Partition:    a diamond at each drone's k-means region of the remaining unknown space
 - Planning:     each drone's A* path and its flown trail
 - Drones:       a beacon per drone (halo, altitude stem, heading) in its identity colour
 - Gauges:       live coverage (green) and overlap (orange) bars above the north wall
@@ -92,6 +93,7 @@ class GzOverlayNode(Node):
         self.plans = {}
         self.frontiers = []
         self.locked = {}
+        self.partition = []
         self.coverage = None
         self.overlap = None
 
@@ -99,6 +101,7 @@ class GzOverlayNode(Node):
         self.create_subscription(OccupancyGrid, '/global_map', self.on_global_map, latched)
         self.create_subscription(MarkerArray, '/swarm/markers/frontiers', self.on_frontiers, 10)
         self.create_subscription(MarkerArray, '/swarm/markers/locked_regions', self.on_locked, 10)
+        self.create_subscription(MarkerArray, '/swarm/markers/partition', self.on_partition, 10)
         self.create_subscription(Float32, '/swarm/metrics/coverage_pct',
                                  lambda m: setattr(self, 'coverage', m.data), 10)
         self.create_subscription(Float32, '/swarm/metrics/overlap_rate',
@@ -142,6 +145,11 @@ class GzOverlayNode(Node):
     def on_frontiers(self, msg):
         with self.lock:
             self.frontiers = [(m.pose.position.x, m.pose.position.y, m.pose.position.z, m.scale.x)
+                              for m in msg.markers if m.action == m.ADD]
+
+    def on_partition(self, msg):
+        with self.lock:
+            self.partition = [(m.pose.position.x, m.pose.position.y, (m.color.r, m.color.g, m.color.b))
                               for m in msg.markers if m.action == m.ADD]
 
     def on_locked(self, msg):
@@ -209,11 +217,12 @@ class GzOverlayNode(Node):
             observers += seen
             owner[seen & (owner < 0)] = k
 
-        layers = [('map_obstacles', grid >= 65, OBSTACLE_COLOR, 0.9, 0.04),
-                  ('map_overlap', free & (observers >= 2), OVERLAP_COLOR, 0.55, 0.025)]
+        # Heights clear the 2 cm textured floor slab of the arena
+        layers = [('map_obstacles', grid >= 65, OBSTACLE_COLOR, 0.9, 0.07),
+                  ('map_overlap', free & (observers >= 2), OVERLAP_COLOR, 0.55, 0.055)]
         for k, ns in enumerate(self.drones):
             layers.append((f'map_{ns}', free & (observers == 1) & (owner == k),
-                           DRONE_COLORS.get(ns, (0.6, 0.6, 0.6)), 0.5, 0.02))
+                           DRONE_COLORS.get(ns, (0.6, 0.6, 0.6)), 0.5, 0.05))
 
         markers = []
         for idx, (name, mask, color, alpha, z) in enumerate(layers):
@@ -232,6 +241,7 @@ class GzOverlayNode(Node):
         with self.lock:
             frontiers = list(self.frontiers)
             locked = dict(self.locked)
+            partition = list(self.partition)
             plans = {ns: list(p) for ns, p in self.plans.items()}
             trails = {ns: list(t) for ns, t in self.trails.items()}
             poses = dict(self.poses)
@@ -240,7 +250,7 @@ class GzOverlayNode(Node):
 
         # Namespaces whose element count changes are cleared and redrawn in the same request, so no
         # stale frontier or zone can survive (DELETE_ALL with a namespace only clears that namespace).
-        for ns_name in ('frontiers', 'exclusion_zones'):
+        for ns_name in ('frontiers', 'exclusion_zones', 'partition'):
             clear = Marker()
             clear.ns = ns_name
             clear.action = Marker.DELETE_ALL
@@ -255,12 +265,19 @@ class GzOverlayNode(Node):
         # Exclusion zones as outline rings at floor level and at flight altitude (Gazebo markers
         # ignore alpha on solids, so a filled disc/cylinder would hide the map underneath).
         for i, (key, (x, y, z, radius, color)) in enumerate(sorted(locked.items())):
-            for j, ring_z in enumerate((0.08, z)):
+            for j, ring_z in enumerate((0.1, z)):
                 ring = self._marker('exclusion_zones', 2 * i + j, Marker.LINE_STRIP, color, 1.0)
                 for k in range(49):
                     a = 2.0 * math.pi * k / 48
                     self._add_point(ring, x + radius * math.cos(a), y + radius * math.sin(a), ring_z)
                 markers.append(ring)
+
+        # Unknown-space partition: a diamond at each drone's k-means region centroid
+        for i, (x, y, color) in enumerate(partition):
+            d = self._marker('partition', i, Marker.LINE_STRIP, color, 1.0)
+            for dx, dy in ((0.8, 0.0), (0.0, 0.8), (-0.8, 0.0), (0.0, -0.8), (0.8, 0.0)):
+                self._add_point(d, x + dx, y + dy, 0.12)
+            markers.append(d)
 
         for k, ns in enumerate(self.drones):
             color = DRONE_COLORS.get(ns, (0.8, 0.8, 0.8))

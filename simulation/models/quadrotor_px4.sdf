@@ -2,16 +2,23 @@
 <!--
   Quadrotor model template for the 3-drone Gazebo Harmonic swarm.
 
-  Every occurrence of __NS__ is replaced with the drone namespace (drone_1, drone_2, ...) and
-  __COLOR__ with the drone's identity colour (body and front rotors, matching its map tiles and
-  trail in the swarm overlay) by simulation/launch/gazebo_swarm.launch.py before spawning, so each
-  drone gets its own Gazebo topics:
+  simulation/launch/gazebo_swarm.launch.py renders this template once per drone before spawning:
+    __NS__          drone namespace / model name (drone_1, drone_2, ...)
+    __COLOR__       identity colour (body, battery stripe, front rotors; matches the swarm overlay)
+    __DEPTH_*__     depth camera resolution / rate (sensor_profile realtime | full)
+    __MOTOR_TOPIC__ motor command topic, and the BEGIN/END_GAZEBO_VELOCITY_CONTROL block:
+                      flight_stack:=gazebo -> Gazebo's Lee velocity controller drives the motors
+                      flight_stack:=px4    -> controller removed; PX4 SITL drives
+                                              /__NS__/command/motor_speed through its gz_bridge
+  Each drone gets its own Gazebo topics:
 
-    /__NS__/cmd_vel              gz.msgs.Twist    (in)  body-frame velocity setpoint
-    /__NS__/enable               gz.msgs.Boolean  (in)  arm / disarm the velocity controller
+    /__NS__/cmd_vel              gz.msgs.Twist    (in)  body-frame velocity setpoint (gazebo stack)
+    /__NS__/enable               gz.msgs.Boolean  (in)  arm / disarm the velocity controller (gazebo stack)
+    /__NS__/command/motor_speed  gz.msgs.Actuators (in) rotor speeds from PX4 (px4 stack)
     /model/__NS__/odometry       gz.msgs.Odometry (out) 30 Hz, world frame
     /model/__NS__/pose           gz.msgs.Pose     (out) 30 Hz ground-truth model pose
-    /__NS__/imu                  gz.msgs.IMU      (out) 200 Hz, BMI055-class noise + bias
+    .../sensor/imu_sensor/imu    gz.msgs.IMU      (out) 200 Hz, BMI055-class noise + bias
+    .../magnetometer_sensor, .../air_pressure_sensor (out) for PX4 EKF2; no GNSS
     /__NS__/camera/image         gz.msgs.Image    (out) 30 Hz, 640x480 RGB
     /__NS__/depth/image          gz.msgs.Image    (out) 32-bit float metric depth (__DEPTH_W__ x __DEPTH_H__ @ __DEPTH_HZ__ Hz)
 
@@ -197,10 +204,9 @@
              accel 150 ug/sqrt(Hz)      -> 1.47e-3 m/s^2/sqrt(Hz) -> 2.08e-2 m/s^2
            Turn-on bias (bias_stddev) and slowly drifting bias (dynamic_bias_*) are ESTIMATES, not
            datasheet values: replace them with an Allan-variance fit of the real sensor. -->
-      <sensor name="imu" type="imu">
+      <sensor name="imu_sensor" type="imu">
         <always_on>true</always_on>
         <update_rate>200</update_rate>
-        <topic>/__NS__/imu</topic>
         <imu>
           <angular_velocity>
             <x><noise type="gaussian"><mean>0</mean><stddev>3.45e-3</stddev><bias_mean>0</bias_mean><bias_stddev>1.0e-3</bias_stddev><dynamic_bias_stddev>2.0e-5</dynamic_bias_stddev><dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time></noise></x>
@@ -213,6 +219,25 @@
             <z><noise type="gaussian"><mean>0</mean><stddev>2.08e-2</stddev><bias_mean>0</bias_mean><bias_stddev>2.0e-2</bias_stddev><dynamic_bias_stddev>3.0e-4</dynamic_bias_stddev><dynamic_bias_correlation_time>300</dynamic_bias_correlation_time></noise></z>
           </linear_acceleration>
         </imu>
+      </sensor>
+
+      <!-- Magnetometer and barometer with the names PX4's gz_bridge expects. There is deliberately
+           no navsat (GNSS) sensor: this is a GPS-denied vehicle. -->
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
+        </magnetometer>
+      </sensor>
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></pressure>
+        </air_pressure>
       </sensor>
 
       <!-- Forward-facing RGB camera -->
@@ -416,7 +441,7 @@
       <maxRotVelocity>800.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <commandSubTopic>__MOTOR_TOPIC__</commandSubTopic>
       <actuator_number>0</actuator_number>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
@@ -434,7 +459,7 @@
       <maxRotVelocity>800.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <commandSubTopic>__MOTOR_TOPIC__</commandSubTopic>
       <actuator_number>1</actuator_number>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
@@ -452,7 +477,7 @@
       <maxRotVelocity>800.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <commandSubTopic>__MOTOR_TOPIC__</commandSubTopic>
       <actuator_number>2</actuator_number>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
@@ -470,7 +495,7 @@
       <maxRotVelocity>800.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <commandSubTopic>__MOTOR_TOPIC__</commandSubTopic>
       <actuator_number>3</actuator_number>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
@@ -479,6 +504,7 @@
       <motorType>velocity</motorType>
     </plugin>
 
+    <!-- BEGIN_GAZEBO_VELOCITY_CONTROL -->
     <!-- Lee geometric velocity controller: /__NS__/cmd_vel -> rotor speeds -->
     <plugin filename="gz-sim-multicopter-control-system" name="gz::sim::systems::MulticopterVelocityControl">
       <robotNamespace>__NS__</robotNamespace>
@@ -516,6 +542,7 @@
         </rotor>
       </rotorConfiguration>
     </plugin>
+    <!-- END_GAZEBO_VELOCITY_CONTROL -->
 
     <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
       <dimensions>3</dimensions>

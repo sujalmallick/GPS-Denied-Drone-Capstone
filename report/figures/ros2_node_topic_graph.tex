@@ -1,0 +1,47 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = times, BoldFont = timesbd, ItalicFont = timesi, BoldItalicFont = timesbi]
+\setmonofont{Consolas}[Path = C:/Windows/Fonts/, Extension = .ttf, UprightFont = consola, BoldFont = consolab]
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\begin{document}
+\fontsize{9}{11}\selectfont
+\begin{tikzpicture}[
+  nodebox/.style={rectangle, draw=black!80, fill=white, rounded corners=2pt, thick, align=center, minimum height=0.9cm, text width=2.4cm, inner sep=3pt, font=\fontsize{8}{9.5}\selectfont},
+  accentnode/.style={rectangle, draw=cyan!75!black, fill=cyan!75!blue!20, rounded corners=2pt, thick, align=center, minimum height=0.9cm, text width=2.2cm, inner sep=3pt, font=\bfseries\fontsize{8}{9.5}\selectfont},
+  extnode/.style={rectangle, draw=black!90, fill=black!85, rounded corners=2pt, thick, text=white, align=center, minimum height=0.9cm, text width=1.8cm, inner sep=3pt, font=\bfseries\fontsize{8}{9.5}\selectfont},
+  arrow/.style={-{Stealth[scale=0.95]}, draw=black!80, thick}
+]
+
+  % External Bridge Daemon (Spans across both flow rows)
+  \node[extnode, minimum height=2.6cm] (bridge) at (0, 0) {ros\_gz\_bridge\\Transport Layer};
+
+  % Per-Drone Subsystem Group (Drawn ONCE for drone_1..3)
+  \node[nodebox] (dm) at (4.2, 0.8) {\texttt{depth\_mapper}\\[1pt]\fontsize{8}{9.5}\selectfont Local Mapping};
+  \node[nodebox] (fc) at (4.2, -0.8) {\fontsize{7.5}{9}\selectfont\texttt{flight\_controller}\\[1pt]\fontsize{8}{9.5}\selectfont Path Tracker};
+
+  % Swarm Nodes
+  \node[accentnode] (mm) at (8.1, 0.8) {\texttt{map\_merger}\\Grid Fusion};
+  \node[accentnode] (ta) at (8.1, -0.8) {\texttt{task\_allocator}\\Algorithm 1};
+
+  % GCS (Aligned horizontally with map_merger)
+  \node[extnode] (rviz) at (11.6, 0.8) {RViz2 GCS\\Mission Control};
+
+  % Grouping box for Drone Subsystem
+  \begin{scope}[on background layer]
+    \node[draw=black!45, dashed, fill=black!3, rounded corners=4pt, fit=(dm) (fc), inner sep=4pt, label={[font=\bfseries\fontsize{7.5}{9}\selectfont, text=black!75]above:Per-Drone Stack (drone\_1..3)}] (drone_grp) {};
+  \end{scope}
+
+  % Connectors with explicit pos coordinates to ensure zero collision with dashed container
+  \draw[arrow] (bridge.east |- dm.west) -- node[pos=0.45, above=1.5pt, font=\fontsize{7}{8.5}\selectfont] {depth, odom} (dm.west);
+  \draw[arrow] (fc.west) -- node[pos=0.55, below=1.5pt, font=\fontsize{7}{8.5}\selectfont] {cmd\_vel} (bridge.east |- fc.west);
+
+  \draw[arrow] (dm.east) -- node[pos=0.54, above=1.5pt, font=\fontsize{7}{8.5}\selectfont] {local map} (mm.west);
+  \draw[arrow] (ta.west) -- node[pos=0.46, below=1.5pt, font=\fontsize{7}{8.5}\selectfont] {cmd\_pose} (fc.east);
+
+  \draw[arrow] (mm.south) -- node[right=2pt, font=\fontsize{7}{8.5}\selectfont] {global map} (ta.north);
+  \draw[arrow] (mm.east) -- node[above=1.5pt, font=\fontsize{7}{8.5}\selectfont] {global map} (rviz.west);
+
+\end{tikzpicture}
+\end{document}
